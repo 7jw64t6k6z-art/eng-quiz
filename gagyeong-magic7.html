@@ -78,10 +78,11 @@
   .cell.sel{border-color:var(--cyan);box-shadow:0 0 0 2px #5ef0ff, 0 0 16px #5ef0ff99;background:linear-gradient(180deg,#12406b,#0d2a4d)}
   .cell.fixed{background:linear-gradient(180deg,#4b3a12,#2b2109);border-color:var(--gold);color:var(--gold)}
   .cell.fixed::before{content:"🔒";position:absolute;right:2px;top:0;font-size:calc(var(--cs)*0.26);opacity:.85}
-  .cell.lit{animation:lit .9s ease-in-out infinite alternate;border-color:var(--gold)}
+  .cell.lit{background:linear-gradient(180deg,#2f7a44,#1d4a2a);border-color:#ffe493;color:#f8ffe9;
+    text-shadow:0 0 8px #b6ffbe;animation:lit 1s ease-in-out infinite alternate}
   @keyframes lit{
-    from{box-shadow:0 0 6px #ffd25e55, 0 0 0 1px #ffd25e88 inset;background:linear-gradient(180deg,#3a2a63,#241653)}
-    to{box-shadow:0 0 20px #7dff8aa0, 0 0 26px #ffd25e88, 0 0 0 2px #ffd25e inset;background:linear-gradient(180deg,#2f6a3c,#1d4a2a)}
+    from{box-shadow:0 0 10px #7dff8a99, 0 0 16px #ffd25e55, inset 0 0 10px #ffd25e44}
+    to{box-shadow:0 0 24px #7dff8acc, 0 0 34px #ffd25e99, inset 0 0 18px #ffd25e88}
   }
   .badge{
     display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:calc(var(--cs)*0.26);
@@ -270,7 +271,8 @@ const cellEls = Array.from({length:7},()=>Array(7));
 for(let r=0;r<7;r++){
   for(let c=0;c<7;c++){
     const d=document.createElement("div");
-    d.className="cell empty"; d.dataset.r=r; d.dataset.c=c;
+    d.className="cell empty"; d.dataset.r=r; d.dataset.c=c; d.setAttribute("role","button");
+    d.setAttribute("aria-label",(r+1)+"행 "+(c+1)+"열");
     d.addEventListener("click",()=>pick(r,c));
     board.appendChild(d); cellEls[r][c]=d;
   }
