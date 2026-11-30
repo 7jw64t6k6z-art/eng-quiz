@@ -573,11 +573,11 @@ function confetti(){
 }
 
 /* ================= 관리자 ================= */
-if(/[?&]admin=1/.test(location.search)){
+if(/[?&#]admin=1/.test(location.search+location.hash)){
   $("adminHint").textContent = "관리자 모드 · 아래 버튼으로 정답 확인";
   const b=document.createElement("button");
   b.className="btn ghost small"; b.style.width="100%"; b.style.marginTop="8px";
-  b.textContent="🔑 정답 보기 (?admin=1 전용)";
+  b.textContent="🔑 정답 보기 (관리자 전용)";
   b.onclick=()=>{
     for(let r=0;r<7;r++) for(let c=0;c<7;c++) S.g[r][c]=SOLUTION[r][c];
     S.sel=null; paint();
