@@ -419,7 +419,7 @@ function start(){
   clearInterval(S.timerId);
   S.timerId=setInterval(tick,250);
   tick();
-  poll(true); S.pollId=setInterval(()=>poll(),7000);
+  poll(true);
 }
 function tick(){
   const el=$("timerPill");
@@ -450,7 +450,8 @@ function submitRecord(doneLines, cells, win){
     cells, win:win?1:0, ts:Date.now()};
   S.myRec=rec;
   lsset("mg7_last", JSON.stringify(rec));
-  push(rec);
+  consider(rec); renderRank();
+  return push(rec);
 }
 function push(rec){
   setConn("기록 저장 중…", "#a99ed6");
@@ -514,13 +515,22 @@ function renderRank(){
   }
   const mine = arr.findIndex(r=>r.id===DEVICE);
   $("rkMe").textContent = mine>=0? "내 순위 "+(mine+1)+"위" : (S.started? "아직 등록 전" : "");
-  $("rkStat").textContent = arr.length+"명 참가 · 7초마다 자동 갱신";
+  $("rkStat").textContent = arr.length+"명 참가 · 열려 있는 동안 8초마다 갱신";
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 
-function openRank(){ $("rkSheet").classList.remove("hide"); poll(false); }
+function openRank(){
+  $("rkSheet").classList.remove("hide");
+  poll(false);
+  clearInterval(S.pollId);
+  S.pollId=setInterval(()=>poll(true),8000);   // 모달이 열려 있는 동안만 자동 갱신
+}
+function closeRank(){
+  $("rkSheet").classList.add("hide");
+  clearInterval(S.pollId);
+}
 $("rkBtn").onclick=()=>{ if(!S.started){ toast("먼저 닉네임을 정해 주세요"); return; } openRank(); };
-$("rkClose").onclick=()=>$("rkSheet").classList.add("hide");
+$("rkClose").onclick=closeRank;
 $("rkRefresh").onclick=()=>{ $("rkStat").textContent="새로고침 중…"; poll(false); };
 $("submitBtn").onclick=()=>{
   if(!S.started){ toast("먼저 시작해 주세요 👆"); return; }
@@ -581,7 +591,7 @@ if(/[?&#]admin=1/.test(location.search+location.hash)){
   b.onclick=()=>{
     for(let r=0;r<7;r++) for(let c=0;c<7;c++) S.g[r][c]=SOLUTION[r][c];
     S.sel=null; paint();
-    toast("정답 배치를 불러왔어요 (16/16)");
+    if(evalLines().filter(L=>L.ok).length===16){ checkWin(); } else { toast("정답 배치를 불러왔어요 (16/16)"); }
   };
   document.querySelector(".foot").appendChild(b);
 }
