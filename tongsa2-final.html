@@ -76,7 +76,6 @@ function render(){
   const main = document.getElementById('main');
   main.innerHTML='';
   let shown = 0, done = 0, right = 0;
-  st.forEach(x=>{ if(x.picked!==null){done++; if(x.picked+1===s[DATA[cur].indexOf(s[st.indexOf(x)])].a){} }});
   st.forEach((x,i)=>{ if(x.picked!==null){done++; if(x.picked+1===s[i].a) right++;} });
   const total = s.length;
   document.getElementById('pi').style.width = (done/total*100)+'%';
