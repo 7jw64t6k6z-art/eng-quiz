@@ -54,6 +54,8 @@
     outline:none;transition:border-color .15s, background .15s;
   }
   input[type=text]:focus{border-color:var(--accent);background:#fff}
+  input.no:focus{border-color:var(--no);background:var(--nobg)}
+  input.ok:focus{border-color:var(--ok);background:var(--okbg)}
   input.ok{border-color:var(--ok);background:var(--okbg)}
   input.no{border-color:var(--no);background:var(--nobg)}
   input:disabled{opacity:1;-webkit-text-fill-color:var(--ok);color:var(--ok);font-weight:700}
@@ -61,7 +63,7 @@
   .mark.ok{display:block;color:var(--ok)}
   .mark.no{display:block;color:var(--no)}
 
-  .actions{display:flex;gap:8px;margin-top:14px}
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
   button{font-family:inherit;border:0;border-radius:14px;font-weight:800;font-size:16px;padding:14px 16px;cursor:pointer;transition:transform .06s}
   button:active{transform:scale(.98)}
   .btn-main{flex:1;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(47,109,246,.28)}
@@ -347,7 +349,9 @@ function chosung(str){
 
 /* ===== 상태 ===== */
 let idx = 0;
+let autoTimer = null;
 const passed = new Array(DATA.length).fill(false);
+const fails = new Array(DATA.length).fill(0);
 const values = DATA.map(d => new Array(d.fields.length).fill(''));
 
 const $ = id => document.getElementById(id);
@@ -359,7 +363,7 @@ function start(){
   render();
 }
 function restart(){
-  for(let i=0;i<passed.length;i++) passed[i]=false;
+  for(let i=0;i<passed.length;i++){ passed[i]=false; fails[i]=0; }
   values.forEach(v => v.fill(''));
   $('done').style.display = 'none';
   $('quiz').style.display = 'block';
@@ -368,6 +372,7 @@ function restart(){
 }
 
 function render(){
+  if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
   const item = DATA[idx];
   $('cur').textContent = idx + 1;
   $('passcnt').textContent = passed.filter(Boolean).length;
@@ -422,6 +427,7 @@ function render(){
     showBanner('pass', '통과한 문제야 ✔');
     $('checkBtn').textContent = (idx === DATA.length-1) ? '완료' : '다음 →';
     $('checkBtn').dataset.mode = 'next';
+    item.fields.forEach((f,i) => { $('mark-'+i).className = 'mark ok'; $('mark-'+i).textContent = '정답 ✔'; });
   }else{
     hideBanner();
     $('checkBtn').textContent = '확인';
@@ -467,7 +473,7 @@ function check(){
     inp.classList.toggle('ok', ok);
     inp.classList.toggle('no', !ok);
     mark.className = 'mark ' + (ok ? 'ok' : 'no');
-    mark.textContent = ok ? '정답' : '다시! (정답: ' + f.a + ')';
+    mark.textContent = ok ? '정답' : (fails[idx] >= 1 ? '다시! 정답: ' + f.a : '다시!');
     if(!ok){ allOk = false; if(firstWrong < 0) firstWrong = i; }
   });
 
@@ -480,9 +486,12 @@ function check(){
     $('checkBtn').dataset.mode = 'next';
     $('checkBtn').textContent = (idx === DATA.length-1) ? '완료' : '다음 →';
     if(idx === DATA.length - 1){
-      setTimeout(finish, 900);
+      autoTimer = setTimeout(finish, 1100);
+    }else{
+      autoTimer = setTimeout(() => { idx++; render(); }, 850);
     }
   }else{
+    fails[idx]++;
     showBanner('fail', '틀린 칸을 다시 확인해 봐');
     $('card').classList.remove('shake');
     void $('card').offsetWidth;
