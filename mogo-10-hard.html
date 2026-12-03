@@ -117,10 +117,11 @@ u.uln{text-decoration:underline; text-decoration-thickness:2px; text-underline-o
 body.hide .ch.ok{background:#fff; border-color:var(--line);}
 body.hide .ch.ok .ct,body.hide .ch.ok .num{color:var(--ink); font-weight:600;}
 body.hide .ch.ok .mn{color:#98a0ae;}
-body.hide .tick,body.hide .anspill .av,body.hide .sol-ans{display:none;}
+body.hide .tick,body.hide .anspill,body.hide .sol-ans{display:none;}
 body.hide .ce{display:none;}
 body.hide .solbox{display:none;}
-body.hide .chip b{color:#c3c9d4;}
+body.hide .chip b{color:transparent;}
+body.hide .chip b::after{content:'?'; color:#c3c9d4;}
 @media(min-width:900px){ .hd-top,.hd-sub,.tabs{max-width:860px; margin-left:auto; margin-right:auto;} }
 @media(max-width:400px){
   .hd-title{font-size:13px;} .instr{font-size:14px;} .passage{font-size:14.5px;}
