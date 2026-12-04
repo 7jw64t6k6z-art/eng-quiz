@@ -91,9 +91,14 @@ svg.gph .lb.start{fill:#2f6fed;}
 .ch:active{transform:scale(.995);}
 .ch .num{flex:0 0 auto; width:20px; font-weight:800; color:#8d97a8; font-size:13.5px; line-height:1.7;}
 .ch .tx{flex:1 1 auto; min-width:0;}
-.ch.seq .tx{font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.1px; word-break:keep-all;}
-.ch.seq .tx u{text-decoration:none; display:inline-block; min-width:15px; text-align:center;}
+.ch.seq .tx{font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.1px; word-break:keep-all; line-height:1.85;}
+.ch.seq .tx .unit{white-space:nowrap; display:inline-block;}
+.ch.seq .tx .unit b{font-weight:800;}
 .ch .ar{color:#b6c0d2; padding:0 3px; font-weight:600;}
+@media (max-width:370px){
+  .ch.seq .tx{font-size:13.4px;}
+  .instr{font-size:14.2px;}
+}
 .ch[disabled]{cursor:default; opacity:1;}
 .ch.ok{border-color:var(--ok-line); background:var(--ok-bg);}
 .ch.ok .num{color:var(--ok);}
@@ -304,7 +309,10 @@ function buildList(){
 
 /* ---------- card ---------- */
 function seqHTML(arr){
-  return arr.map(function(v){ return '<u>' + esc(v) + '</u>'; }).join('<span class="ar">→</span>');
+  return arr.map(function(v, i){
+    return '<span class="unit"><b>' + esc(v) + '</b>' +
+      (i < arr.length - 1 ? '<span class="ar">→</span>' : '') + '</span>';
+  }).join('');
 }
 function normSeq(opt){ return Array.isArray(opt) ? opt.join(' ') : opt; }
 
