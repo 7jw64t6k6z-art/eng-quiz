@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>정보 · DFS &amp; BFS 그래프 탐색 24제</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1b2233; --sub:#6b7484; --line:#e5e8ef;
+  --accent:#2f6fed; --accent-soft:#edf2ff; --accent-line:#c6d6fb;
+  --ok:#0e7a56; --ok-bg:#e8f7f0; --ok-line:#a5dcc5;
+  --no:#c33a4d; --no-bg:#fdeef0; --no-line:#f2b8c0;
+  --l1:#0e7a56; --l1-bg:#e8f7f0;
+  --l2:#a8620a; --l2-bg:#fdf3e3;
+  --l3:#6b46c9; --l3-bg:#f1ecfe;
+  --radius:16px;
+}
+*,*::before,*::after{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.6; word-break:keep-all;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+button{font-family:inherit;}
+
+/* ---------- header ---------- */
+.hd{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top);}
+.hd-top{display:flex; align-items:center; gap:8px; padding:9px 14px 5px;}
+.hd-title{font-size:14.5px; font-weight:800; letter-spacing:-.4px; flex:1 1 auto; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.hd-title em{font-style:normal; color:var(--accent); font-size:11px; font-weight:800; margin-left:5px;
+  background:var(--accent-soft); padding:2px 6px; border-radius:6px; vertical-align:1px;}
+.hd-actions{display:flex; gap:6px; flex:0 0 auto;}
+.btn{border:1px solid var(--line); background:#fff; color:var(--ink); font-size:12.5px; font-weight:700;
+  padding:6px 11px; border-radius:999px; cursor:pointer; transition:transform .08s, background .15s, color .15s; white-space:nowrap;}
+.btn:active{transform:scale(.96);}
+.btn.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+.hd-prog{display:flex; align-items:center; gap:10px; padding:0 14px 7px;}
+.bar{flex:1 1 auto; height:6px; background:#e9ecf2; border-radius:999px; overflow:hidden;}
+.bar-fill{height:100%; width:0%; background:linear-gradient(90deg,#6d97f5,#2f6fed); border-radius:999px;
+  transition:width .35s cubic-bezier(.4,0,.2,1);}
+.stat{font-size:11.5px; color:var(--sub); white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600;}
+.stat b{color:var(--ok); font-size:12.5px; font-weight:800;}
+.tabs{display:flex; gap:5px; overflow-x:auto; padding:0 11px 6px; scrollbar-width:none; -ms-overflow-style:none;}
+.tabs:last-of-type{padding-bottom:9px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--sub); font-size:12px;
+  font-weight:700; padding:6px 10px; border-radius:999px; cursor:pointer; white-space:nowrap;
+  transition:.15s; letter-spacing:-.3px;}
+.tab .cnt{opacity:.5; font-weight:700; font-size:10.5px; margin-left:3px;}
+.tab.on{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent);}
+.tab.on .cnt{opacity:.85;}
+
+/* ---------- layout ---------- */
+main{max-width:820px; margin:0 auto; padding:14px 14px 40px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 15px 17px;
+  box-shadow:0 1px 2px rgba(20,30,60,.04);}
+.card-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
+.qno{font-weight:800; font-size:15.5px; color:var(--accent); font-variant-numeric:tabular-nums; letter-spacing:-.4px;}
+.badge{font-size:10.5px; font-weight:800; padding:3px 7px; border-radius:6px; background:#f1f3f7; color:var(--sub); letter-spacing:-.2px;}
+.badge.lv1{background:var(--l1-bg); color:var(--l1);}
+.badge.lv2{background:var(--l2-bg); color:var(--l2);}
+.badge.lv3{background:var(--l3-bg); color:var(--l3);}
+.badge.pos{margin-left:auto; background:transparent; color:#9aa1ad; font-weight:700; font-variant-numeric:tabular-nums;}
+.instr{font-size:15px; font-weight:800; line-height:1.6; margin:0 0 11px; letter-spacing:-.35px;}
+.note{display:flex; gap:6px; align-items:flex-start; background:#f7f9fe; border:1px solid #e4ebfa;
+  border-radius:11px; padding:8px 11px; font-size:12px; line-height:1.55; color:#4a5a79; margin:0 0 11px; font-weight:600;}
+.note b{color:var(--accent); font-weight:800;}
+.gwrap{background:#fcfdff; border:1px solid #e9edf6; border-radius:12px; padding:8px 6px 4px; margin:0 0 13px;}
+svg.gph{display:block; width:100%; height:auto; max-width:340px; margin:0 auto;}
+svg.gph .ed{stroke:#c8d2e4; stroke-width:2.2; stroke-linecap:round;}
+svg.gph .nd{fill:#fff; stroke:#9fb3d9; stroke-width:2.2;}
+svg.gph .nd.start{fill:#eaf1ff; stroke:#2f6fed;}
+svg.gph .lb{font-size:14px; font-weight:800; fill:#22304a; font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",Arial,sans-serif;}
+svg.gph .lb.start{fill:#2f6fed;}
+.glegend{text-align:center; font-size:11px; color:#8b94a5; padding:0 0 6px; font-weight:600;}
+.glegend i{font-style:normal; display:inline-block; width:9px; height:9px; border-radius:50%;
+  background:#eaf1ff; border:2px solid #2f6fed; vertical-align:-1px; margin-right:3px;}
+
+/* choices */
+.choices{display:flex; flex-direction:column; gap:8px;}
+.ch{display:flex; align-items:flex-start; gap:9px; width:100%; text-align:left; background:#fff;
+  border:1px solid var(--line); border-radius:12px; padding:11px 12px; cursor:pointer;
+  font-size:14.6px; line-height:1.55; color:var(--ink); transition:background .15s, border-color .15s, transform .08s;}
+.ch:active{transform:scale(.995);}
+.ch .num{flex:0 0 auto; width:20px; font-weight:800; color:#8d97a8; font-size:13.5px; line-height:1.7;}
+.ch .tx{flex:1 1 auto; min-width:0;}
+.ch.seq .tx{font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.1px; word-break:keep-all;}
+.ch.seq .tx u{text-decoration:none; display:inline-block; min-width:15px; text-align:center;}
+.ch .ar{color:#b6c0d2; padding:0 3px; font-weight:600;}
+.ch[disabled]{cursor:default; opacity:1;}
+.ch.ok{border-color:var(--ok-line); background:var(--ok-bg);}
+.ch.ok .num{color:var(--ok);}
+.ch.no{border-color:var(--no-line); background:var(--no-bg);}
+.ch.no .num{color:var(--no);}
+.ch.ok::after,.ch.no::after{content:"";}
+
+/* feedback */
+.fb{margin-top:13px; border-top:1px dashed var(--line); padding-top:12px;}
+.fb-hd{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800; margin-bottom:9px;}
+.fb.ok .fb-hd{color:var(--ok);}
+.fb.no .fb-hd{color:var(--no);}
+.fb-hd .sp{margin-left:auto; border:1px solid var(--line); background:#fff; color:var(--sub);
+  font-size:11px; font-weight:700; padding:4px 8px; border-radius:999px; cursor:pointer;}
+ol.exp{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px;}
+ol.exp li{display:flex; gap:7px; font-size:13.2px; line-height:1.62; color:#4d5666;
+  background:#fafbfd; border:1px solid #eef1f6; border-radius:10px; padding:8px 10px;}
+ol.exp li .m{flex:0 0 auto; font-weight:800; color:#9aa3b4;}
+ol.exp li.correct{background:var(--ok-bg); border-color:var(--ok-line); color:#1d5c45;}
+ol.exp li.correct .m{color:var(--ok);}
+ol.exp li b{color:var(--ink); font-weight:800;}
+ol.exp li.correct b{color:#12513c;}
+.sol{margin-top:9px; font-size:13px; line-height:1.65; background:#f6f8ff; border:1px solid #e2e9fb;
+  border-radius:10px; padding:9px 11px; color:#3d4a63;}
+.sol b{color:var(--accent);}
+.reveal-tag{font-size:11px; font-weight:800; color:var(--accent); background:var(--accent-soft);
+  border-radius:6px; padding:2px 6px; margin-left:2px;}
+
+/* nav */
+.navrow{display:flex; align-items:center; gap:8px; margin-top:13px;}
+.navrow .btn{flex:0 0 auto; padding:9px 13px; font-size:13px;}
+.jump{flex:1 1 auto; min-width:0; border:1px solid var(--line); background:#fff; color:var(--ink);
+  font-size:13px; font-weight:700; padding:9px 10px; border-radius:12px; font-family:inherit;}
+.navrow .btn:disabled{opacity:.4;}
+.mmwrap{margin-top:16px;}
+.mmtitle{font-size:11.5px; font-weight:800; color:var(--sub); margin:0 0 7px; letter-spacing:-.2px;}
+.minimap{display:grid; grid-template-columns:repeat(8,1fr); gap:5px;}
+.mm{border:1px solid var(--line); background:#fff; color:#7b8494; font-size:11.5px; font-weight:800;
+  padding:0; height:30px; border-radius:8px; cursor:pointer; font-variant-numeric:tabular-nums;}
+.mm.cur{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+.mm.ok{background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok);}
+.mm.no{background:var(--no-bg); border-color:var(--no-line); color:var(--no);}
+.foot{margin-top:20px; font-size:11.5px; color:#9aa1ad; line-height:1.7; text-align:center;}
+.empty{text-align:center; padding:34px 10px;}
+.empty .big{font-size:34px; margin-bottom:8px;}
+.empty p{font-size:14px; color:var(--sub); margin:0 0 14px;}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-top">
+    <div class="hd-title">정보 · DFS &amp; BFS 24제<em id="totalTag">24문항</em></div>
+    <div class="hd-actions">
+      <button class="btn" id="btnReveal" type="button">정답 모두 보기</button>
+      <button class="btn" id="btnReset" type="button">다시 풀기</button>
+    </div>
+  </div>
+  <div class="hd-prog">
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div class="stat"><b id="statCorrect">0</b> 맞힘 · <span id="statDone">0</span> 풀이 · <span id="statRate">-</span></div>
+  </div>
+  <nav class="tabs" id="tabsLv" aria-label="난이도"></nav>
+  <nav class="tabs" id="tabsKind" aria-label="탐색 종류"></nav>
+</header>
+
+<main>
+  <section id="cardHost"></section>
+  <div class="navrow">
+    <button class="btn" id="btnPrev" type="button">← 이전</button>
+    <select class="jump" id="jump" aria-label="문항 이동"></select>
+    <button class="btn" id="btnNext" type="button">다음 →</button>
+  </div>
+  <div class="mmwrap">
+    <p class="mmtitle">문항 바로가기</p>
+    <div class="minimap" id="minimap"></div>
+  </div>
+  <p class="foot">Ⅲ. 알고리즘과 프로그래밍 · 1. 알고리즘 (충북외국어고등학교 정보 프린트 기준)<br>DFS·BFS 그래프 탐색 24문항 · 방문 후보가 여럿이면 알파벳·숫자 작은 정점부터</p>
+</main>
+
+<script id="qdata" type="application/json">[{"id":1,"lv":1,"tags":["DFS"],"instr":"깊이 우선 탐색(DFS)에 대한 설명으로 가장 알맞은 것은?","note":null,"graph":null,"start":null,"svg":null,"opts":["다음 레벨로 이동하기 전에 현재 정점의 인접 정점을 모두 방문하는 알고리즘이다.","마지막에 넣은 정점을 먼저 꺼내는 방법으로 데이터를 크기순으로 정렬하는 알고리즘이다.","그래프의 모든 정점을 깊이 우선 순서로 방문하는 그래프 탐색 알고리즘이다.","정렬된 데이터에서 범위를 절반씩 줄여 가며 값을 찾는 알고리즘이다."],"answer":2,"exp":["이 설명은 <b>너비 우선 탐색(BFS)<\/b>입니다. DFS와 BFS를 바꿔 놓은 대표적인 함정 보기입니다.","DFS가 스택 구조를 쓰는 것은 맞지만, DFS는 <b>정렬<\/b>이 아니라 <b>탐색<\/b> 알고리즘입니다.","<b>정답.<\/b> 프린트 그대로, DFS는 그래프의 모든 정점을 깊이 우선 순서로 방문하는 탐색 알고리즘입니다.","이것은 <b>이진 탐색<\/b>입니다. 정렬된 배열에서 값을 찾는 방법이라 그래프 탐색이 아닙니다."],"sol":"DFS는 한 길을 끝까지 파고들다가 막히면 되돌아오는 탐색입니다. 핵심 낱말은 <b>깊이<\/b>와 <b>백트래킹<\/b>."},{"id":2,"lv":1,"tags":["BFS"],"instr":"너비 우선 탐색(BFS)에 대한 설명으로 가장 알맞은 것은?","note":null,"graph":null,"start":null,"svg":null,"opts":["더 이상 갈 곳이 없으면 직전 정점으로 되돌아가며 탐색하는 알고리즘이다.","시작 정점에서 가까운 레벨의 정점을 모두 방문한 뒤 다음 레벨로 넘어가는 알고리즘이다.","정점의 이름을 알파벳순으로 정렬해 출력하는 정렬 알고리즘이다.","그래프의 모든 정점을 이름이 큰 것부터 방문하는 알고리즘이다."],"answer":1,"exp":["되돌아가는 것은 <b>DFS의 백트래킹<\/b>입니다. BFS는 큐에 넣은 순서대로 나아가기만 합니다.","<b>정답.<\/b> '다음 레벨로 이동하기 전에 인접 정점을 모두 방문'이 BFS의 핵심입니다.","정점을 정렬하는 것은 탐색이 아닙니다. BFS는 <b>탐색<\/b> 알고리즘입니다.","이름 순서는 문제에서 정해 주는 <b>방문 규칙<\/b>일 뿐, BFS 자체의 성질이 아닙니다."],"sol":"BFS = 가까운 곳부터 물결처럼 퍼져 나가는 탐색. 그래서 <b>최단거리<\/b>를 보장합니다."},{"id":3,"lv":1,"tags":["DFS"],"instr":"깊이 우선 탐색에서 말하는 백트래킹(backtracking)의 의미로 알맞은 것은?","note":null,"graph":null,"start":null,"svg":null,"opts":["더 이상 탐색할 정점이 없으면 직전에 탐색했던 정점으로 되돌아가 다른 이웃을 찾는 것","방문할 정점을 큐에 차례로 넣어 두는 것","이미 방문한 정점을 그래프에서 지워 버리는 것","시작 정점을 항상 이름이 가장 작은 정점으로 바꾸는 것"],"answer":0,"exp":["<b>정답.<\/b> '되돌아가기'가 백트래킹입니다. 미로에서 막힌 길을 되돌아 나오는 것과 같습니다.","큐에 넣어 두는 것은 <b>BFS<\/b>가 방문할 정점을 추적하는 방법입니다.","이미 방문한 정점은 <b>방문 표시만<\/b> 해 두고 다시 가지 않을 뿐, 그래프에서 지우지 않습니다.","시작 정점은 문제에서 정해 줍니다. 백트래킹과는 관계가 없습니다."],"sol":"프린트 수행 과정 ②: '더 이상 탐색할 정점이 없으면 직전에 탐색했던 정점으로 돌아가 같은 방법으로 그래프를 탐색' = <b>백트래킹<\/b>."},{"id":4,"lv":1,"tags":["BFS"],"instr":"너비 우선 탐색에서 방문할 정점을 추적하기 위해 사용하는 선형 자료구조는?","note":null,"graph":null,"start":null,"svg":null,"opts":["큐(Queue)","트리(Tree)","스택(Stack)","딕셔너리(Dictionary)"],"answer":0,"exp":["<b>정답.<\/b> 먼저 들어온 정점을 먼저 꺼내므로, 가까운 레벨부터 차례로 방문하게 됩니다.","트리는 계층 구조라 '선형' 자료구조가 아닙니다.","스택은 마지막에 넣은 것을 먼저 꺼내는 구조로, <b>DFS<\/b> 쪽에서 쓰는 구조입니다.","딕셔너리는 키와 값을 짝지어 저장하는 구조로, 선형 자료구조가 아닙니다."],"sol":"프린트: '방문할 정점을 추적하기 위해 선형 데이터 구조인 큐를 이용한다.'"},{"id":5,"lv":1,"tags":["DFS"],"instr":"미로에서 입구부터 출구까지 길을 찾을 때, 프린트의 '활용 사례'로 소개된 탐색은?","note":null,"graph":null,"start":null,"svg":null,"opts":["순차 탐색","너비 우선 탐색(BFS)","이진 탐색","깊이 우선 탐색(DFS)"],"answer":3,"exp":["순차 탐색은 처음부터 하나씩 확인하는 방법으로, 그래프 탐색이 아닙니다.","BFS로도 길을 찾을 수 있지만, 프린트의 활용 사례에는 <b>미로 탐색 = DFS<\/b>로 실려 있습니다.","이진 탐색은 정렬된 데이터에서만 쓸 수 있어 미로와는 관계가 없습니다.","<b>정답.<\/b> 한 갈래를 끝까지 들어가 보고 막히면 되돌아오는 방식이 미로 찾기와 잘 맞습니다."],"sol":"미로는 '막히면 되돌아 나온다'는 <b>백트래킹<\/b>이 핵심이라 DFS가 어울립니다."},{"id":6,"lv":1,"tags":["BFS"],"instr":"웹 페이지의 링크를 따라가며 여러 사이트를 수집하는 웹 크롤러에 가장 어울리는 탐색은?","note":null,"graph":null,"start":null,"svg":null,"opts":["이진 탐색","너비 우선 탐색(BFS)","깊이 우선 탐색(DFS)","순차 탐색"],"answer":1,"exp":["웹 페이지에는 정렬된 순서가 없어 이진 탐색을 쓸 수 없습니다.","<b>정답.<\/b> 한 페이지의 모든 링크를 먼저 모은 뒤, 그 링크들의 페이지로 넘어갑니다.","한 링크만 계속 파고들면 한 사이트에 오래 머물러 여러 사이트를 넓게 훑기 어렵습니다.","링크 구조를 따라가는 탐색이 아니라, 목록을 처음부터 확인하는 방법입니다."],"sol":"프린트 활용 사례: '너비 우선 탐색은 웹 페이지를 수집하는 웹 크롤러에 활용된다.'"},{"id":7,"lv":1,"tags":["BFS"],"instr":"그래프에서 두 정점 사이의 최단거리(가장 적은 간선 수)를 찾는 데 가장 알맞은 탐색은?","note":null,"graph":null,"start":null,"svg":null,"opts":["너비 우선 탐색(BFS)","이진 탐색","정렬","깊이 우선 탐색(DFS)"],"answer":0,"exp":["<b>정답.<\/b> 가까운 레벨부터 차례로 방문하므로, 목표를 처음 만나는 순간이 곧 최단거리입니다.","정점 사이의 연결을 따라가는 탐색이 아닙니다.","정렬은 순서를 바꾸는 작업으로, 거리를 구하는 탐색이 아닙니다.","DFS는 먼 길로 먼저 들어갈 수 있어, 처음 찾은 길이 최단거리라는 보장이 없습니다."],"sol":"프린트: BFS의 활용 - '특정 정점에서 다른 정점으로 가는 최단거리 탐색'. 거리는 <b>간선 수<\/b>로 셉니다."},{"id":8,"lv":1,"tags":["DFS","BFS"],"instr":"그래프의 정점들이 서로 연결되어 있는지(연결 여부)를 확인하는 문제에 대한 설명으로 알맞은 것은?","note":null,"graph":null,"start":null,"svg":null,"opts":["탐색으로는 확인할 수 없고 정점을 정렬해야 한다.","깊이 우선 탐색과 너비 우선 탐색 모두로 확인할 수 있다.","깊이 우선 탐색으로만 확인할 수 있다.","너비 우선 탐색으로만 확인할 수 있다."],"answer":1,"exp":["연결 여부는 시작 정점에서 출발해 모든 정점을 방문할 수 있는지 보면 되므로 탐색으로 확인합니다.","<b>정답.<\/b> 프린트에서 DFS는 '연결 여부 확인·주기 감지', BFS는 '연결 여부 확인·최단거리'에 쓴다고 했습니다.","DFS로 확인할 수 있는 것은 맞지만, BFS도 방문 기록을 남기며 확인할 수 있어 '만'은 틀립니다.","BFS로 확인할 수 있는 것은 맞지만, DFS도 확인할 수 있어 '만'은 틀립니다."],"sol":"연결 여부는 <b>둘 다<\/b> 가능. 주기(사이클) 감지와 최단거리는 각각 DFS·BFS의 대표 활용으로 기억해 두세요."},{"id":9,"lv":2,"tags":["DFS"],"instr":"그래프를 A에서 시작해 DFS(깊이 우선 탐색)로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G1","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 282 216\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"78\" y2=\"80\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"38\" y2=\"136\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"118\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"182\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"262\" y2=\"136\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"18\" y2=\"192\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"58\" y2=\"192\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"78\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"38\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"118\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"182\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"262\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"18\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"192\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"78\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"38\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"118\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"182\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"262\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"18\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">H<\/text><text class=\"lb\" x=\"58\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">I<\/text><\/svg>","opts":["A→B→D→H→I→E→C→F→G","A→B→D→H→I→E→F→G→C","A→B→C→D→E→F→G→H→I","A→B→D→H→I→C→E→F→G"],"answer":0,"exp":["<b>정답.<\/b> A→B로 내려가 D→H→I까지 끝까지 간 뒤, D→B로 되돌아와 E, 다시 A로 돌아와 C→F→G로 갑니다.","E 다음에는 B→A로 되돌아가 A의 남은 이웃 C를 먼저 방문해야 합니다. C가 마지막이면 틀립니다.","이것은 <b>BFS<\/b> 순서입니다. DFS는 B를 고른 뒤 B의 이웃 D로 계속 내려가야 합니다.","I에서 D→B→A로 되돌아가야 하는데, 되돌아가지 않고 C로 건너뛰었습니다. I의 이웃은 D 하나뿐입니다."],"sol":"DFS 순서: A → B → D → H → I → E → C → F → G"},{"id":10,"lv":2,"tags":["BFS"],"instr":"같은 그래프를 A에서 시작해 BFS(너비 우선 탐색)로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G1","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 282 216\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"78\" y2=\"80\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"38\" y2=\"136\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"118\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"182\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"262\" y2=\"136\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"18\" y2=\"192\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"58\" y2=\"192\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"78\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"38\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"118\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"182\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"262\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"18\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"192\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"78\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"38\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"118\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"182\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"262\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"18\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">H<\/text><text class=\"lb\" x=\"58\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">I<\/text><\/svg>","opts":["A→B→C→D→E→F→H→I→G","A→B→C→D→E→F→G→H→I","A→B→D→H→I→E→C→F→G","A→B→C→E→F→G→D→H→I"],"answer":1,"exp":["H, I는 레벨 3이고 G는 레벨 2입니다. G가 H, I보다 먼저여야 합니다.","<b>정답.<\/b> 레벨 1(B, C) → 레벨 2(D, E, F, G) → 레벨 3(H, I) 순서입니다.","이것은 <b>DFS<\/b> 순서입니다. BFS는 레벨 1의 B, C를 먼저 모두 방문합니다.","D는 B를 꺼낼 때 가장 먼저 큐에 들어간 레벨 2 정점이라 E, F, G보다 앞서야 합니다."],"sol":"BFS 순서: A → B → C → D → E → F → G → H → I"},{"id":11,"lv":2,"tags":["BFS"],"instr":"이 그래프를 A에서 시작해 BFS로 방문합니다. 다섯 번째로 방문하는 정점은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G1","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 282 216\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"78\" y2=\"80\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"38\" y2=\"136\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"118\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"182\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"262\" y2=\"136\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"18\" y2=\"192\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"58\" y2=\"192\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"78\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"38\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"118\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"182\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"262\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"18\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"192\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"78\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"38\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"118\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"182\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"262\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"18\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">H<\/text><text class=\"lb\" x=\"58\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">I<\/text><\/svg>","opts":["F","H","E","D"],"answer":2,"exp":["F는 여섯 번째입니다.","H는 여덟 번째입니다.","<b>정답.<\/b> A(1) → B(2) → C(3) → D(4) → E(5)입니다.","D는 A→B→C→<b>D<\/b>로 네 번째입니다."],"sol":"BFS 순서: A → B → C → D → E → F → G → H → I"},{"id":12,"lv":2,"tags":["DFS"],"instr":"그래프를 1에서 시작해 DFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G2","start":"1","svg":"<svg class=\"gph\" viewBox=\"0 0 292 228\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"82\" y2=\"84\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"218\" y2=\"84\"/><line class=\"ed\" x1=\"82\" y1=\"84\" x2=\"30\" y2=\"144\"/><line class=\"ed\" x1=\"82\" y1=\"84\" x2=\"120\" y2=\"144\"/><line class=\"ed\" x1=\"218\" y1=\"84\" x2=\"180\" y2=\"144\"/><line class=\"ed\" x1=\"218\" y1=\"84\" x2=\"270\" y2=\"144\"/><line class=\"ed\" x1=\"120\" y1=\"144\" x2=\"120\" y2=\"204\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"82\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"218\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"30\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"120\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"180\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"270\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"120\" cy=\"204\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">1<\/text><text class=\"lb\" x=\"82\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">2<\/text><text class=\"lb\" x=\"218\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">3<\/text><text class=\"lb\" x=\"30\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">4<\/text><text class=\"lb\" x=\"120\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">5<\/text><text class=\"lb\" x=\"180\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">6<\/text><text class=\"lb\" x=\"270\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">7<\/text><text class=\"lb\" x=\"120\" y=\"204\" text-anchor=\"middle\" dy=\".36em\">8<\/text><\/svg>","opts":["1→2→4→8→5→3→6→7","1→2→3→4→5→6→7→8","1→2→4→5→8→3→6→7","1→2→5→8→4→3→6→7"],"answer":2,"exp":["8은 5를 거쳐야 나옵니다. 4 다음에 5를 건너뛰고 8로 갈 수 없습니다.","이것은 <b>BFS<\/b> 순서입니다. DFS는 2를 고르면 2의 이웃 4로 계속 내려갑니다.","<b>정답.<\/b> 1→2로 내려가 4, 5, 8까지 끝까지 간 뒤 2→1로 되돌아와 3→6→7로 갑니다.","2의 이웃 4와 5 중 작은 4를 먼저 방문해야 합니다."],"sol":"DFS 순서: 1 → 2 → 4 → 5 → 8 → 3 → 6 → 7"},{"id":13,"lv":2,"tags":["BFS"],"instr":"같은 그래프를 1에서 시작해 BFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G2","start":"1","svg":"<svg class=\"gph\" viewBox=\"0 0 292 228\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"82\" y2=\"84\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"218\" y2=\"84\"/><line class=\"ed\" x1=\"82\" y1=\"84\" x2=\"30\" y2=\"144\"/><line class=\"ed\" x1=\"82\" y1=\"84\" x2=\"120\" y2=\"144\"/><line class=\"ed\" x1=\"218\" y1=\"84\" x2=\"180\" y2=\"144\"/><line class=\"ed\" x1=\"218\" y1=\"84\" x2=\"270\" y2=\"144\"/><line class=\"ed\" x1=\"120\" y1=\"144\" x2=\"120\" y2=\"204\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"82\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"218\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"30\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"120\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"180\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"270\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"120\" cy=\"204\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">1<\/text><text class=\"lb\" x=\"82\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">2<\/text><text class=\"lb\" x=\"218\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">3<\/text><text class=\"lb\" x=\"30\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">4<\/text><text class=\"lb\" x=\"120\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">5<\/text><text class=\"lb\" x=\"180\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">6<\/text><text class=\"lb\" x=\"270\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">7<\/text><text class=\"lb\" x=\"120\" y=\"204\" text-anchor=\"middle\" dy=\".36em\">8<\/text><\/svg>","opts":["1→2→3→4→5→6→7→8","1→2→3→4→6→7→5→8","1→2→3→4→5→7→6→8","1→2→4→5→8→3→6→7"],"answer":0,"exp":["<b>정답.<\/b> 레벨 1(2, 3) → 레벨 2(4, 5, 6, 7) → 레벨 3(8) 순서입니다.","5는 레벨 2, 6·7은 레벨 2입니다. 5가 6·7보다 뒤로 밀리면 안 됩니다(큐에 5가 먼저 들어감).","레벨 2에서 3의 이웃 6, 7은 6이 먼저입니다. 7이 6보다 앞이면 틀립니다.","이것은 <b>DFS<\/b> 순서입니다. BFS는 3도 레벨 1에서 먼저 방문합니다."],"sol":"BFS 순서: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8"},{"id":14,"lv":2,"tags":["BFS"],"instr":"A에서 BFS로 탐색합니다. A를 꺼낸 뒤 B를 꺼냈을 때, 큐에 남아 있는 정점을 앞에서부터 순서대로 적은 것은?","note":"큐는 먼저 들어온 정점을 먼저 꺼냅니다. 방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G3","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 262 168\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"70\" y2=\"84\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"150\" y2=\"84\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"230\" y2=\"84\"/><line class=\"ed\" x1=\"70\" y1=\"84\" x2=\"38\" y2=\"144\"/><line class=\"ed\" x1=\"70\" y1=\"84\" x2=\"102\" y2=\"144\"/><line class=\"ed\" x1=\"150\" y1=\"84\" x2=\"150\" y2=\"144\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"70\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"150\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"230\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"38\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"102\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"150\" cy=\"144\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"70\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"150\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"230\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"38\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"102\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"150\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">G<\/text><\/svg>","opts":["D→E→F→G","C→D→E","B→C→D","C→D→E→F"],"answer":3,"exp":["C가 빠졌습니다. B를 꺼낸 직후에는 C가 아직 큐에 남아 있습니다.","B의 이웃은 E, F 두 개입니다. F도 함께 큐에 들어갑니다.","이것은 A를 꺼낸 <b>직후<\/b>의 큐입니다. B를 꺼내면 B가 빠지고 B의 이웃이 뒤에 붙습니다.","<b>정답.<\/b> B가 빠지고, B의 이웃 E, F가 뒤에 추가되어 C, D, E, F가 남습니다."],"sol":"A를 꺼낼 때 B, C, D를 넣고 → B를 꺼내며 E, F를 넣습니다. 큐(앞→뒤) = <b>C, D, E, F<\/b>."},{"id":15,"lv":2,"tags":["DFS"],"instr":"그래프를 A에서 시작해 DFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G4","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 276 268\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"22\" x2=\"105\" y2=\"78\"/><line class=\"ed\" x1=\"105\" y1=\"78\" x2=\"55\" y2=\"134\"/><line class=\"ed\" x1=\"105\" y1=\"78\" x2=\"195\" y2=\"134\"/><line class=\"ed\" x1=\"55\" y1=\"134\" x2=\"35\" y2=\"190\"/><line class=\"ed\" x1=\"195\" y1=\"134\" x2=\"240\" y2=\"190\"/><line class=\"ed\" x1=\"195\" y1=\"134\" x2=\"150\" y2=\"190\"/><line class=\"ed\" x1=\"35\" y1=\"190\" x2=\"35\" y2=\"246\"/><circle class=\"nd start\" cx=\"150\" cy=\"22\" r=\"16\"/><circle class=\"nd\" cx=\"105\" cy=\"78\" r=\"16\"/><circle class=\"nd\" cx=\"55\" cy=\"134\" r=\"16\"/><circle class=\"nd\" cx=\"195\" cy=\"134\" r=\"16\"/><circle class=\"nd\" cx=\"35\" cy=\"190\" r=\"16\"/><circle class=\"nd\" cx=\"240\" cy=\"190\" r=\"16\"/><circle class=\"nd\" cx=\"150\" cy=\"190\" r=\"16\"/><circle class=\"nd\" cx=\"35\" cy=\"246\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"22\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"105\" y=\"78\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"55\" y=\"134\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"195\" y=\"134\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"35\" y=\"190\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"240\" y=\"190\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"150\" y=\"190\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"35\" y=\"246\" text-anchor=\"middle\" dy=\".36em\">H<\/text><\/svg>","opts":["A→B→C→D→E→F→G→H","A→B→C→E→H→D→F→G","A→B→C→E→D→F→G→H","A→B→C→E→D→H→F→G"],"answer":1,"exp":["이것은 <b>BFS<\/b> 순서입니다. DFS는 C를 고른 뒤 C의 이웃 E로 계속 내려갑니다.","<b>정답.<\/b> A→B→C→E→H까지 끝까지 내려간 뒤, E→C→B로 되돌아와 D→F→G로 갑니다.","H를 건너뛰었습니다. E의 이웃은 H 하나뿐이라 E 다음은 반드시 H입니다.","E 다음에는 E의 이웃 H로 내려가야 합니다. D는 B로 되돌아간 뒤에 방문합니다."],"sol":"DFS 순서: A → B → C → E → H → D → F → G"},{"id":16,"lv":2,"tags":["BFS"],"instr":"같은 그래프를 A에서 시작해 BFS로 방문할 때, 여섯 번째로 방문하는 정점은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G4","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 276 268\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"22\" x2=\"105\" y2=\"78\"/><line class=\"ed\" x1=\"105\" y1=\"78\" x2=\"55\" y2=\"134\"/><line class=\"ed\" x1=\"105\" y1=\"78\" x2=\"195\" y2=\"134\"/><line class=\"ed\" x1=\"55\" y1=\"134\" x2=\"35\" y2=\"190\"/><line class=\"ed\" x1=\"195\" y1=\"134\" x2=\"240\" y2=\"190\"/><line class=\"ed\" x1=\"195\" y1=\"134\" x2=\"150\" y2=\"190\"/><line class=\"ed\" x1=\"35\" y1=\"190\" x2=\"35\" y2=\"246\"/><circle class=\"nd start\" cx=\"150\" cy=\"22\" r=\"16\"/><circle class=\"nd\" cx=\"105\" cy=\"78\" r=\"16\"/><circle class=\"nd\" cx=\"55\" cy=\"134\" r=\"16\"/><circle class=\"nd\" cx=\"195\" cy=\"134\" r=\"16\"/><circle class=\"nd\" cx=\"35\" cy=\"190\" r=\"16\"/><circle class=\"nd\" cx=\"240\" cy=\"190\" r=\"16\"/><circle class=\"nd\" cx=\"150\" cy=\"190\" r=\"16\"/><circle class=\"nd\" cx=\"35\" cy=\"246\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"22\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"105\" y=\"78\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"55\" y=\"134\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"195\" y=\"134\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"35\" y=\"190\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"240\" y=\"190\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"150\" y=\"190\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"35\" y=\"246\" text-anchor=\"middle\" dy=\".36em\">H<\/text><\/svg>","opts":["E","G","F","H"],"answer":2,"exp":["E는 다섯 번째입니다.","G는 일곱 번째입니다.","<b>정답.<\/b> A(1) → B(2) → C(3) → D(4) → E(5) → F(6)입니다.","H는 여덟 번째(마지막)입니다."],"sol":"BFS 순서: A → B → C → D → E → F → G → H (레벨 2: C, D / 레벨 3: E, F, G / 레벨 4: H)"},{"id":17,"lv":3,"tags":["DFS"],"instr":"이 그래프에는 사이클(A-B-D-C-A, D-E-F-D)이 있습니다. A에서 시작해 DFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"이미 방문한 정점은 다시 방문하지 않고 건너뜁니다. 방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G5","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 298 214\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"80\" y1=\"24\" x2=\"220\" y2=\"24\"/><line class=\"ed\" x1=\"80\" y1=\"24\" x2=\"80\" y2=\"118\"/><line class=\"ed\" x1=\"220\" y1=\"24\" x2=\"220\" y2=\"118\"/><line class=\"ed\" x1=\"80\" y1=\"118\" x2=\"220\" y2=\"118\"/><line class=\"ed\" x1=\"220\" y1=\"118\" x2=\"150\" y2=\"192\"/><line class=\"ed\" x1=\"220\" y1=\"118\" x2=\"272\" y2=\"192\"/><line class=\"ed\" x1=\"150\" y1=\"192\" x2=\"272\" y2=\"192\"/><circle class=\"nd start\" cx=\"80\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"220\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"80\" cy=\"118\" r=\"16\"/><circle class=\"nd\" cx=\"220\" cy=\"118\" r=\"16\"/><circle class=\"nd\" cx=\"150\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"272\" cy=\"192\" r=\"16\"/><text class=\"lb start\" x=\"80\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"220\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"80\" y=\"118\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"220\" y=\"118\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"150\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"272\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">F<\/text><\/svg>","opts":["A→B→D→E→F→C","A→B→C→E→F→D","A→B→C→D→E→F","A→B→D→C→E→F"],"answer":3,"exp":["D의 이웃 중 아직 방문하지 않은 C가 E보다 작습니다. C를 먼저 방문해야 합니다.","A의 두 번째 이웃 C로 먼저 갔습니다. 작은 알파벳 우선 규칙에 어긋납니다.","이것은 <b>BFS<\/b> 순서입니다. DFS는 A의 첫 이웃 B를 골랐다면 B를 끝까지 파고들어야 합니다.","<b>정답.<\/b> C에서 A, D는 이미 방문했으므로 D로 되돌아가 E→F로 갑니다."],"sol":"사이클 덕분에 C에서 갈 곳이 사라져 <b>되돌아가는(백트래킹)<\/b> 장면이 나옵니다. C의 이웃 A, D는 모두 방문 완료입니다."},{"id":18,"lv":3,"tags":["BFS"],"instr":"같은 그래프를 A에서 시작해 BFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G5","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 298 214\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"80\" y1=\"24\" x2=\"220\" y2=\"24\"/><line class=\"ed\" x1=\"80\" y1=\"24\" x2=\"80\" y2=\"118\"/><line class=\"ed\" x1=\"220\" y1=\"24\" x2=\"220\" y2=\"118\"/><line class=\"ed\" x1=\"80\" y1=\"118\" x2=\"220\" y2=\"118\"/><line class=\"ed\" x1=\"220\" y1=\"118\" x2=\"150\" y2=\"192\"/><line class=\"ed\" x1=\"220\" y1=\"118\" x2=\"272\" y2=\"192\"/><line class=\"ed\" x1=\"150\" y1=\"192\" x2=\"272\" y2=\"192\"/><circle class=\"nd start\" cx=\"80\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"220\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"80\" cy=\"118\" r=\"16\"/><circle class=\"nd\" cx=\"220\" cy=\"118\" r=\"16\"/><circle class=\"nd\" cx=\"150\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"272\" cy=\"192\" r=\"16\"/><text class=\"lb start\" x=\"80\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"220\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"80\" y=\"118\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"220\" y=\"118\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"150\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"272\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">F<\/text><\/svg>","opts":["A→B→C→E→F→D","A→B→C→D→E→F","A→B→D→C→E→F","A→B→D→C→F→E"],"answer":1,"exp":["D는 레벨 2이고 E, F는 레벨 3입니다. D가 E, F보다 먼저입니다.","<b>정답.<\/b> 레벨 1(B, C) → 레벨 2(D) → 레벨 3(E, F) 순서입니다.","이것은 <b>DFS<\/b> 순서입니다. BFS는 레벨 1의 B, C를 먼저 모두 방문합니다.","레벨 1에서 C를 건너뛰었습니다. BFS는 A의 이웃 B, C를 연달아 방문합니다."],"sol":"BFS는 사이클을 만나도 '이미 큐에 들어간 정점'은 다시 넣지 않습니다. 그래서 D는 한 번만 나옵니다."},{"id":19,"lv":3,"tags":["DFS"],"instr":"A에서 DFS로 탐색합니다. 정점 G를 방문한 뒤, 되돌아가서 다음으로 새로 방문하는 정점은?","note":"방문 후보가 여럿이면 알파벳 작은 정점부터. 이미 방문한 정점은 건너뜁니다.","graph":"G6","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 292 228\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"78\" y2=\"84\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"222\" y2=\"84\"/><line class=\"ed\" x1=\"78\" y1=\"84\" x2=\"45\" y2=\"144\"/><line class=\"ed\" x1=\"222\" y1=\"84\" x2=\"190\" y2=\"144\"/><line class=\"ed\" x1=\"222\" y1=\"84\" x2=\"268\" y2=\"144\"/><line class=\"ed\" x1=\"45\" y1=\"144\" x2=\"45\" y2=\"204\"/><circle class=\"nd start\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"78\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"222\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"45\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"190\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"268\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"45\" cy=\"204\" r=\"16\"/><text class=\"lb start\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"78\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"222\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"45\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"190\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"268\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"45\" y=\"204\" text-anchor=\"middle\" dy=\".36em\">G<\/text><\/svg>","opts":["E","B","C","D"],"answer":2,"exp":["E는 C를 방문한 뒤에 C의 이웃으로 갑니다. A로 돌아온 직후의 다음 정점은 C입니다.","B는 G로 내려가기 전에 이미 방문했습니다. 되돌아가는 길에 지나가기만 합니다.","<b>정답.<\/b> G→D→B→A로 되돌아온 뒤, A의 남은 이웃 C를 방문합니다.","D는 G의 부모 정점이라 되돌아가는 길에 지나갈 뿐, 새로 방문하는 정점이 아닙니다."],"sol":"G에서 갈 곳이 없어 D→B→A로 <b>백트래킹<\/b>. A의 이웃 B는 끝났고 C가 남아 있어 C로 갑니다."},{"id":20,"lv":3,"tags":["DFS"],"instr":"같은 그래프를 이번에는 C에서 시작해 DFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G1","start":"C","svg":"<svg class=\"gph\" viewBox=\"0 0 282 216\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"78\" y2=\"80\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"38\" y2=\"136\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"118\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"182\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"262\" y2=\"136\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"18\" y2=\"192\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"58\" y2=\"192\"/><circle class=\"nd\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"78\" cy=\"80\" r=\"16\"/><circle class=\"nd start\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"38\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"118\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"182\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"262\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"18\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"192\" r=\"16\"/><text class=\"lb\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"78\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb start\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"38\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"118\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"182\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"262\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"18\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">H<\/text><text class=\"lb\" x=\"58\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">I<\/text><\/svg>","opts":["C→A→F→G→B→D→E→H→I","C→F→G→A→B→D→H→I→E","C→A→B→D→H→I→E→F→G","C→A→B→D→E→H→I→F→G"],"answer":2,"exp":["이것은 C에서 시작한 <b>BFS<\/b> 순서입니다. 레벨별로 나갑니다.","C의 이웃 A, F, G 중 가장 작은 A를 먼저 가야 합니다.","<b>정답.<\/b> C의 이웃 A로 가서 B→D→H→I, 다시 E, 그리고 C로 돌아와 F→G로 갑니다.","D 다음에는 D의 이웃 H로 내려가야 합니다. E는 B로 되돌아간 뒤입니다."],"sol":"시작점이 C로 바뀌어도 규칙은 같습니다. 작은 이웃부터 깊게: C→A→B→D→H→I→E, 그다음 C의 남은 이웃 F→G."},{"id":21,"lv":3,"tags":["BFS"],"instr":"같은 그래프를 C에서 시작해 BFS로 방문할 때, 방문 순서로 알맞은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G1","start":"C","svg":"<svg class=\"gph\" viewBox=\"0 0 282 216\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"78\" y2=\"80\"/><line class=\"ed\" x1=\"150\" y1=\"24\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"38\" y2=\"136\"/><line class=\"ed\" x1=\"78\" y1=\"80\" x2=\"118\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"182\" y2=\"136\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"262\" y2=\"136\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"18\" y2=\"192\"/><line class=\"ed\" x1=\"38\" y1=\"136\" x2=\"58\" y2=\"192\"/><circle class=\"nd\" cx=\"150\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"78\" cy=\"80\" r=\"16\"/><circle class=\"nd start\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"38\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"118\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"182\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"262\" cy=\"136\" r=\"16\"/><circle class=\"nd\" cx=\"18\" cy=\"192\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"192\" r=\"16\"/><text class=\"lb\" x=\"150\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"78\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb start\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"38\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"118\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"182\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"262\" y=\"136\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"18\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">H<\/text><text class=\"lb\" x=\"58\" y=\"192\" text-anchor=\"middle\" dy=\".36em\">I<\/text><\/svg>","opts":["C→F→G→A→B→D→E→H→I","C→A→B→D→E→F→G→H→I","C→A→B→D→H→I→E→F→G","C→A→F→G→B→D→E→H→I"],"answer":3,"exp":["레벨 1은 A, F, G이고 작은 A가 먼저입니다. F가 A보다 앞이면 틀립니다.","B는 레벨 2, D·E는 레벨 3인데 F·G(레벨 1)가 뒤로 밀렸습니다. 레벨 순서가 섞였습니다.","이것은 C에서 시작한 <b>DFS<\/b> 순서입니다.","<b>정답.<\/b> 레벨 1(A, F, G) → 레벨 2(B) → 레벨 3(D, E) → 레벨 4(H, I) 순서입니다."],"sol":"C에서 출발한 BFS의 레벨: 0:C / 1:A, F, G / 2:B / 3:D, E / 4:H, I"},{"id":22,"lv":3,"tags":["BFS"],"instr":"BFS로 A에서 시작해 탐색할 때, A에서 G까지의 최단거리(거치는 간선 수)는?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G7","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 296 274\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"140\" y1=\"22\" x2=\"58\" y2=\"80\"/><line class=\"ed\" x1=\"140\" y1=\"22\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"58\" y1=\"80\" x2=\"140\" y2=\"138\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"140\" y2=\"138\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"248\" y2=\"196\"/><line class=\"ed\" x1=\"140\" y1=\"138\" x2=\"58\" y2=\"196\"/><line class=\"ed\" x1=\"248\" y1=\"196\" x2=\"58\" y2=\"196\"/><line class=\"ed\" x1=\"248\" y1=\"196\" x2=\"153\" y2=\"252\"/><line class=\"ed\" x1=\"58\" y1=\"196\" x2=\"153\" y2=\"252\"/><circle class=\"nd start\" cx=\"140\" cy=\"22\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"140\" cy=\"138\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"196\" r=\"16\"/><circle class=\"nd\" cx=\"248\" cy=\"196\" r=\"16\"/><circle class=\"nd\" cx=\"153\" cy=\"252\" r=\"16\"/><text class=\"lb start\" x=\"140\" y=\"22\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"58\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"140\" y=\"138\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"58\" y=\"196\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"248\" y=\"196\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"153\" y=\"252\" text-anchor=\"middle\" dy=\".36em\">G<\/text><\/svg>","opts":["3","4","2","5"],"answer":0,"exp":["<b>정답.<\/b> A→C→E→G로 간선 3개입니다. BFS 레벨 3에서 G를 처음 만납니다.","A→B→D→F→G처럼 4개를 쓰는 길도 있지만 최단거리는 아닙니다.","두 간선으로 닿는 정점은 D, E까지입니다. A→C→E는 2이고, G는 아직 아닙니다.","간선을 5개 쓰는 더 먼 길입니다. 최단거리는 더 짧습니다."],"sol":"BFS 레벨: A(0) → B, C(1) → D, E(2) → F, G(3). 최단거리는 <b>3<\/b>."},{"id":23,"lv":3,"tags":["BFS"],"instr":"같은 그래프에서 A에서 G까지 최단거리로 갈 때, 거치는 정점을 순서대로 적은 것은?","note":"방문 후보가 여러 개이면 알파벳(숫자)이 작은 정점부터 방문합니다.","graph":"G7","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 296 274\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"140\" y1=\"22\" x2=\"58\" y2=\"80\"/><line class=\"ed\" x1=\"140\" y1=\"22\" x2=\"222\" y2=\"80\"/><line class=\"ed\" x1=\"58\" y1=\"80\" x2=\"140\" y2=\"138\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"140\" y2=\"138\"/><line class=\"ed\" x1=\"222\" y1=\"80\" x2=\"248\" y2=\"196\"/><line class=\"ed\" x1=\"140\" y1=\"138\" x2=\"58\" y2=\"196\"/><line class=\"ed\" x1=\"248\" y1=\"196\" x2=\"58\" y2=\"196\"/><line class=\"ed\" x1=\"248\" y1=\"196\" x2=\"153\" y2=\"252\"/><line class=\"ed\" x1=\"58\" y1=\"196\" x2=\"153\" y2=\"252\"/><circle class=\"nd start\" cx=\"140\" cy=\"22\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"222\" cy=\"80\" r=\"16\"/><circle class=\"nd\" cx=\"140\" cy=\"138\" r=\"16\"/><circle class=\"nd\" cx=\"58\" cy=\"196\" r=\"16\"/><circle class=\"nd\" cx=\"248\" cy=\"196\" r=\"16\"/><circle class=\"nd\" cx=\"153\" cy=\"252\" r=\"16\"/><text class=\"lb start\" x=\"140\" y=\"22\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"58\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"222\" y=\"80\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"140\" y=\"138\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"58\" y=\"196\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"248\" y=\"196\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"153\" y=\"252\" text-anchor=\"middle\" dy=\".36em\">G<\/text><\/svg>","opts":["A→C→E→F→G","A→B→D→C→E→G","A→B→D→F→G","A→C→E→G"],"answer":3,"exp":["E에서 F를 거치면 간선이 4개가 됩니다. E에서 바로 G로 가면 3개입니다.","5개의 간선을 쓰는 길입니다. 최단 경로가 아닙니다.","4개의 간선을 쓰므로 최단 경로가 아닙니다.","<b>정답.<\/b> 간선 3개로 가장 짧습니다. BFS에서 G가 처음 발견되는 경로입니다."],"sol":"최단 경로는 하나가 아닐 수 있지만, 이 그래프에서 A→G의 최단은 <b>A→C→E→G<\/b>(3간선)입니다."},{"id":24,"lv":3,"tags":["BFS"],"instr":"프린트의 예시 그래프입니다. A에서 시작해 A → B → C → D → G → H → I → E → F → J 순서로 방문했습니다. 이 순서에 해당하는 탐색은?","note":"방문 후보가 여럿이면 알파벳 작은 정점부터 방문합니다.","graph":"G0","start":"A","svg":"<svg class=\"gph\" viewBox=\"0 0 290 232\" role=\"img\" aria-label=\"그래프 그림\"><line class=\"ed\" x1=\"145\" y1=\"24\" x2=\"85\" y2=\"84\"/><line class=\"ed\" x1=\"145\" y1=\"24\" x2=\"205\" y2=\"84\"/><line class=\"ed\" x1=\"85\" y1=\"84\" x2=\"45\" y2=\"144\"/><line class=\"ed\" x1=\"205\" y1=\"84\" x2=\"165\" y2=\"144\"/><line class=\"ed\" x1=\"205\" y1=\"84\" x2=\"205\" y2=\"144\"/><line class=\"ed\" x1=\"205\" y1=\"84\" x2=\"248\" y2=\"144\"/><line class=\"ed\" x1=\"45\" y1=\"144\" x2=\"22\" y2=\"204\"/><line class=\"ed\" x1=\"45\" y1=\"144\" x2=\"88\" y2=\"204\"/><line class=\"ed\" x1=\"22\" y1=\"204\" x2=\"88\" y2=\"204\"/><line class=\"ed\" x1=\"248\" y1=\"144\" x2=\"248\" y2=\"204\"/><circle class=\"nd start\" cx=\"145\" cy=\"24\" r=\"16\"/><circle class=\"nd\" cx=\"85\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"205\" cy=\"84\" r=\"16\"/><circle class=\"nd\" cx=\"45\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"22\" cy=\"204\" r=\"16\"/><circle class=\"nd\" cx=\"88\" cy=\"204\" r=\"16\"/><circle class=\"nd\" cx=\"165\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"205\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"248\" cy=\"144\" r=\"16\"/><circle class=\"nd\" cx=\"248\" cy=\"204\" r=\"16\"/><text class=\"lb start\" x=\"145\" y=\"24\" text-anchor=\"middle\" dy=\".36em\">A<\/text><text class=\"lb\" x=\"85\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">B<\/text><text class=\"lb\" x=\"205\" y=\"84\" text-anchor=\"middle\" dy=\".36em\">C<\/text><text class=\"lb\" x=\"45\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">D<\/text><text class=\"lb\" x=\"22\" y=\"204\" text-anchor=\"middle\" dy=\".36em\">E<\/text><text class=\"lb\" x=\"88\" y=\"204\" text-anchor=\"middle\" dy=\".36em\">F<\/text><text class=\"lb\" x=\"165\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">G<\/text><text class=\"lb\" x=\"205\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">H<\/text><text class=\"lb\" x=\"248\" y=\"144\" text-anchor=\"middle\" dy=\".36em\">I<\/text><text class=\"lb\" x=\"248\" y=\"204\" text-anchor=\"middle\" dy=\".36em\">J<\/text><\/svg>","opts":["DFS도 BFS도 아니다","깊이 우선 탐색(DFS)","DFS와 BFS의 결과가 같다","너비 우선 탐색(BFS)"],"answer":3,"exp":["레벨별로 정확히 방문했으므로 BFS입니다. 규칙에 어긋난 곳이 없습니다.","DFS라면 A→B→D→E→F까지 내려간 뒤에 C로 갑니다(A→B→D→E→F→C→G→H→I→J).","이 그래프에서 DFS는 A→B→D→…로 시작해 BFS와 순서가 다릅니다.","<b>정답.<\/b> B, C(레벨 1) → D, G, H, I(레벨 2) → E, F, J(레벨 3) 순서로 레벨별로 방문했습니다."],"sol":"같은 그래프에서 DFS는 <b>A→B→D→E→F→C→G→H→I→J<\/b>, BFS는 <b>A→B→C→D→G→H→I→E→F→J<\/b>. 이 둘을 구분해 외워 두면 시험에서 바로 나옵니다."}]</script>
+<script>
+(function(){
+"use strict";
+var DATA = JSON.parse(document.getElementById('qdata').textContent);
+var TOTAL = DATA.length;
+var KEY = 'cheonbuk_info_dfs_bfs_quiz_v1';
+var MARKS = ['①','②','③','④','⑤'];
+var LEVELS = [
+  {id:'all', label:'전체'},
+  {id:'1', label:'Lv.1 쉬움'},
+  {id:'2', label:'Lv.2 보통'},
+  {id:'3', label:'Lv.3 어려움'}
+];
+var KINDS = [
+  {id:'all', label:'전체'},
+  {id:'DFS', label:'DFS'},
+  {id:'BFS', label:'BFS'}
+];
+var LVNAME = {1:'Lv.1 쉬움', 2:'Lv.2 보통', 3:'Lv.3 어려움'};
+
+var cur = {list:[], idx:0};
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && s.v === 1) return {
+        answers: s.answers || {},
+        reveal: !!s.reveal,
+        lv: s.lv || 'all',
+        kind: s.kind || 'all',
+        lastId: s.lastId || null
+      };
+    }
+  }catch(e){}
+  return {answers:{}, reveal:false, lv:'all', kind:'all', lastId:null};
+}
+var state = loadState();
+if(!LEVELS.some(function(l){return l.id === state.lv;})) state.lv = 'all';
+if(!KINDS.some(function(k){return k.id === state.kind;})) state.kind = 'all';
+
+function saveState(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({v:1, answers:state.answers, reveal:state.reveal,
+      lv:state.lv, kind:state.kind, lastId: (cur.list[cur.idx] ? cur.list[cur.idx].id : state.lastId)}));
+  }catch(e){}
+}
+
+function isAnswered(q){ return Object.prototype.hasOwnProperty.call(state.answers, q.id); }
+function isCorrect(q){ return isAnswered(q) && state.answers[q.id] === q.answer; }
+function matches(q, lv, kind){
+  if(lv !== 'all' && String(q.lv) !== lv) return false;
+  if(kind !== 'all' && q.tags.indexOf(kind) === -1) return false;
+  return true;
+}
+function listFor(lv, kind){ return DATA.filter(function(q){ return matches(q, lv, kind); }); }
+function doneCount(){ return DATA.filter(isAnswered).length; }
+function correctCount(){ return DATA.filter(isCorrect).length; }
+
+function el(tag, cls, html){
+  var d = document.createElement(tag);
+  if(cls) d.className = cls;
+  if(html != null && html !== '') d.innerHTML = html;
+  return d;
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---------- header ---------- */
+function renderHeader(){
+  var d = doneCount(), c = correctCount();
+  document.getElementById('statCorrect').textContent = c;
+  document.getElementById('statDone').textContent = d;
+  document.getElementById('statRate').textContent = d ? Math.round(c / d * 100) + '%' : '-';
+  document.getElementById('barFill').style.width = (d / TOTAL * 100) + '%';
+  document.getElementById('totalTag').textContent = TOTAL + '문항';
+  var rb = document.getElementById('btnReveal');
+  rb.classList.toggle('on', state.reveal);
+  rb.textContent = state.reveal ? '정답 가리기' : '정답 모두 보기';
+  rb.setAttribute('aria-pressed', state.reveal ? 'true' : 'false');
+}
+
+function makeTabs(hostId, defs, curId, onPick){
+  var host = document.getElementById(hostId);
+  host.innerHTML = '';
+  defs.forEach(function(d){
+    var n = (hostId === 'tabsLv')
+      ? DATA.filter(function(q){ return matches(q, d.id, state.kind); }).length
+      : DATA.filter(function(q){ return matches(q, state.lv, d.id); }).length;
+    var b = el('button', 'tab' + (curId === d.id ? ' on' : ''),
+      esc(d.label) + '<span class="cnt">' + n + '</span>');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', curId === d.id ? 'true' : 'false');
+    b.addEventListener('click', function(){ onPick(d.id); });
+    host.appendChild(b);
+  });
+}
+function renderTabs(){
+  makeTabs('tabsLv', LEVELS, state.lv, function(id){ state.lv = id; saveState(); rebuildHead(); });
+  makeTabs('tabsKind', KINDS, state.kind, function(id){ state.kind = id; saveState(); rebuildHead(); });
+}
+function rebuildHead(){
+  buildList();
+  renderTabs();
+  renderHeader();
+  renderCard();
+  renderNav();
+  renderMini();
+  saveState();
+}
+
+/* ---------- list ---------- */
+function buildList(){
+  cur.list = listFor(state.lv, state.kind);
+  var idx = -1;
+  if(state.lastId != null){
+    for(var i=0;i<cur.list.length;i++){ if(cur.list[i].id === state.lastId){ idx = i; break; } }
+  }
+  if(idx < 0){
+    // 처음 열 때: 아직 안 푼 첫 문제
+    for(var j=0;j<cur.list.length;j++){ if(!isAnswered(cur.list[j])){ idx = j; break; } }
+  }
+  cur.idx = idx < 0 ? 0 : idx;
+}
+
+/* ---------- card ---------- */
+function seqHTML(arr){
+  return arr.map(function(v){ return '<u>' + esc(v) + '</u>'; }).join('<span class="ar">→</span>');
+}
+function normSeq(opt){ return Array.isArray(opt) ? opt.join(' ') : opt; }
+
+function renderCard(){
+  var host = document.getElementById('cardHost');
+  host.innerHTML = '';
+  var q = cur.list[cur.idx];
+
+  if(!q){
+    var e = el('div', 'card empty');
+    e.innerHTML = '<div class="big">🔎</div><p>이 조합에는 문제가 없어요.</p>';
+    var b = el('button', 'btn on', '전체 문제 보기');
+    b.type = 'button';
+    b.addEventListener('click', function(){ state.lv='all'; state.kind='all'; rebuildHead(); });
+    e.appendChild(b);
+    host.appendChild(e);
+    return;
+  }
+
+  var card = el('div', 'card');
+
+  var head = el('div', 'card-head');
+  head.appendChild(el('span', 'qno', 'Q' + String(q.id).padStart(2,'0')));
+  head.appendChild(el('span', 'badge lv' + q.lv, LVNAME[q.lv]));
+  head.appendChild(el('span', 'badge', q.tags.join(' · ')));
+  head.appendChild(el('span', 'badge pos', (cur.idx + 1) + ' / ' + cur.list.length));
+  card.appendChild(head);
+
+  card.appendChild(el('p', 'instr', esc(q.instr)));
+
+  if(q.note){
+    var nt = el('div', 'note');
+    nt.innerHTML = '<span>📌</span><span><b>규칙</b> · ' + esc(q.note) + '</span>';
+    card.appendChild(nt);
+  }
+  if(q.graph){
+    var gw = el('div', 'gwrap');
+    gw.innerHTML = q.svg + (q.start ? '<div class="glegend"><i></i>' + esc(q.start) + '에서 시작</div>' : '');
+    card.appendChild(gw);
+  }
+
+  var choices = el('div', 'choices');
+  var allSeq = q.opts.every(function(o){ return Array.isArray(o); });
+  q.opts.forEach(function(opt, i){
+    var btn = el('button', 'ch' + (Array.isArray(opt) ? ' seq' : ''));
+    btn.type = 'button';
+    btn.dataset.i = String(i);
+    btn.innerHTML = '<span class="num">' + MARKS[i] + '</span><span class="tx">' +
+      (Array.isArray(opt) ? seqHTML(opt) : esc(opt)) + '</span>';
+    btn.addEventListener('click', function(){ pick(q, i); });
+    choices.appendChild(btn);
+  });
+  card.appendChild(choices);
+
+  var fbHost = el('div');
+  card.appendChild(fbHost);
+
+  if(state.reveal){
+    paintReveal(q, choices, fbHost);
+  }else if(isAnswered(q)){
+    paintAnswered(q, choices, fbHost, false);
+  }
+
+  host.appendChild(card);
+}
+
+function paintReveal(q, choicesEl, fbHost){
+  Array.prototype.forEach.call(choicesEl.children, function(btn){
+    var i = Number(btn.dataset.i);
+    btn.disabled = true;
+    if(i === q.answer) btn.classList.add('ok');
+  });
+  fbHost.innerHTML = '';
+  var fb = el('div', 'fb ok');
+  var hd = el('div', 'fb-hd');
+  hd.innerHTML = '정답 ' + MARKS[q.answer] + '<span class="reveal-tag">정답 모두 보기</span>' +
+    '<button class="sp" type="button">이 문제 풀어 보기</button>';
+  fb.appendChild(hd);
+  fb.appendChild(buildExp(q));
+  hd.querySelector('.sp').addEventListener('click', function(){
+    state.reveal = false;
+    saveState();
+    renderHeader();
+    renderCard();
+  });
+  fbHost.appendChild(fb);
+}
+
+function buildExp(q){
+  var ol = el('ol', 'exp');
+  q.exp.forEach(function(t, i){
+    var li = el('li', i === q.answer ? 'correct' : '');
+    li.innerHTML = '<span class="m">' + MARKS[i] + '</span><span>' + t + '</span>';
+    ol.appendChild(li);
+  });
+  if(q.sol){
+    var s = el('div', 'sol');
+    s.innerHTML = '<b>한 번에 정리</b> · ' + q.sol;
+    ol.appendChild(s);
+  }
+  return ol;
+}
+
+function paintAnswered(q, choicesEl, fbHost, animate){
+  var picked = state.answers[q.id];
+  if(picked == null) return;
+  var ok = picked === q.answer;
+
+  Array.prototype.forEach.call(choicesEl.children, function(btn){
+    var i = Number(btn.dataset.i);
+    btn.disabled = true;
+    if(i === q.answer) btn.classList.add('ok');
+    else if(i === picked) btn.classList.add('no');
+  });
+
+  fbHost.innerHTML = '';
+  var fb = el('div', 'fb ' + (ok ? 'ok' : 'no'));
+  var hd = el('div', 'fb-hd');
+  hd.innerHTML = (ok ? '✅ 정답이에요!' : '❌ 다시 볼까요 · 정답은 ' + MARKS[q.answer]) +
+    '<button class="sp" type="button">다시 풀기</button>';
+  fb.appendChild(hd);
+  fb.appendChild(buildExp(q));
+
+  hd.querySelector('.sp').addEventListener('click', function(){
+    delete state.answers[q.id];
+    saveState();
+    renderHeader(); renderTabs(); renderMini(); renderCard();
+  });
+
+  fbHost.appendChild(fb);
+  if(animate){
+    fb.style.scrollMarginTop = '170px';
+    try{ fb.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){}
+  }
+}
+
+function pick(q, i){
+  if(isAnswered(q) || state.reveal) return;
+  state.answers[q.id] = i;
+  saveState();
+
+  var card = document.querySelector('#cardHost .card');
+  if(!card) return;
+  var choicesEl = card.querySelector('.choices');
+  var fbHost = card.lastElementChild;
+  paintAnswered(q, choicesEl, fbHost, true);
+  renderHeader(); renderTabs(); renderMini();
+}
+
+/* ---------- nav ---------- */
+function renderNav(){
+  var sel = document.getElementById('jump');
+  sel.innerHTML = '';
+  cur.list.forEach(function(q, i){
+    var mark = isAnswered(q) ? (isCorrect(q) ? ' ✅' : ' ❌') : '';
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = 'Q' + String(q.id).padStart(2,'0') + ' · Lv.' + q.lv + mark;
+    sel.appendChild(o);
+  });
+  sel.value = String(cur.idx);
+  sel.onchange = function(){ goto(Number(sel.value)); };
+  document.getElementById('btnPrev').disabled = cur.idx <= 0;
+  document.getElementById('btnNext').disabled = cur.idx >= cur.list.length - 1;
+}
+
+function renderMini(){
+  var host = document.getElementById('minimap');
+  host.innerHTML = '';
+  cur.list.forEach(function(q, i){
+    var cls = 'mm';
+    if(isAnswered(q)) cls += isCorrect(q) ? ' ok' : ' no';
+    if(i === cur.idx) cls += ' cur';
+    var b = el('button', cls, String(q.id));
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Q' + q.id);
+    b.addEventListener('click', function(){ goto(i); });
+    host.appendChild(b);
+  });
+}
+
+function goto(i){
+  if(i < 0 || i >= cur.list.length) return;
+  cur.idx = i;
+  saveState();
+  renderCard();
+  renderNav();
+  renderMini();
+  var top = document.querySelector('.hd');
+  var y = top ? top.getBoundingClientRect().height : 0;
+  try{ window.scrollTo({top: 0, behavior: 'smooth'}); }catch(e){ window.scrollTo(0,0); }
+}
+
+document.getElementById('btnPrev').addEventListener('click', function(){ goto(cur.idx - 1); });
+document.getElementById('btnNext').addEventListener('click', function(){ goto(cur.idx + 1); });
+
+document.getElementById('btnReveal').addEventListener('click', function(){
+  state.reveal = !state.reveal;
+  saveState();
+  renderHeader();
+  renderCard();
+});
+
+document.getElementById('btnReset').addEventListener('click', function(){
+  if(!window.confirm('푼 기록을 모두 지우고 처음부터 다시 풀까요?')) return;
+  state.answers = {};
+  state.reveal = false;
+  state.lastId = null;
+  saveState();
+  buildList();
+  renderHeader(); renderTabs(); renderCard(); renderNav(); renderMini();
+});
+
+/* ---------- boot ---------- */
+buildList();
+renderHeader();
+renderTabs();
+renderCard();
+renderNav();
+renderMini();
+})();
+</script>
+</body>
+</html>
