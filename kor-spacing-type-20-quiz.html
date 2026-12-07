@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>국어 · 띄어쓰기 41·42항 타이핑 20제</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2130; --sub:#6b7488; --line:#e4e8f1;
+    --accent:#2f6df6; --ok:#12a05c; --okbg:#e9f9f0; --no:#e03131; --nobg:#fdecec;
+    --p1:#2f6df6; --p2:#e8590c; --p3:#7048e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding:14px 13px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:2px 0 4px;letter-spacing:-.6px;font-weight:800}
+  .sub{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+
+  details.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:0 0 12px}
+  details.rules summary{font-size:13px;font-weight:800;color:#39415a;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::before{content:"\25B8";color:var(--accent);font-size:12px;transition:transform .15s}
+  details.rules[open] summary::before{transform:rotate(90deg)}
+  details.rules .rbody{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+  details.rules h4{margin:12px 0 5px;font-size:12.5px;color:var(--accent);letter-spacing:-.2px}
+  details.rules h4:first-child{margin-top:0}
+  details.rules ul{margin:0;padding-left:16px}
+  details.rules li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:3px;word-break:keep-all}
+  details.rules b.o{color:#0b7a46}
+
+  .panel{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    margin:0 -13px 9px; padding:8px 13px 8px; border-bottom:1px solid rgba(27,33,48,.06);
+  }
+  .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1.4px solid var(--line); background:#fff; color:#4a5170;
+    border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700;
+    font-family:inherit; line-height:1.2;
+  }
+  .chip.on{background:#39415a;border-color:#39415a;color:#fff}
+  .chip[data-part="josa"].on{background:var(--p1);border-color:var(--p1)}
+  .chip[data-part="dae"].on{background:var(--p2);border-color:var(--p2)}
+  .chip[data-part="ji"].on{background:var(--p3);border-color:var(--p3)}
+  .barWrap{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+  .bar{flex:1;height:7px;border-radius:99px;background:#e3e8f2;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f6df6,#12a05c);transition:width .25s}
+  .barTxt{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tools{display:flex;align-items:center;gap:6px}
+  .switch{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:11.5px;font-weight:800;color:#4a5170;background:#fff;border:1.4px solid var(--line);
+    border-radius:999px;padding:6px 10px;line-height:1.2;
+  }
+  .switch.on{color:#b02525;border-color:#f3c2c2;background:#fff5f5}
+  .tools .reset{font-family:inherit;font-size:11px;font-weight:700;color:var(--sub);background:none;border:0;padding:6px 2px}
+  .score{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .score b{color:var(--accent);font-size:13px}
+
+  .card{background:var(--card);border-radius:16px;padding:13px 13px 14px;margin-bottom:11px;box-shadow:0 1px 10px rgba(27,33,48,.05)}
+  .chead{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:2.5px 6px;letter-spacing:-.2px}
+  .b1{background:var(--p1)} .b2{background:var(--p2)} .b3{background:var(--p3)}
+  .num{margin-left:auto;font-size:11.5px;font-weight:800;color:#9aa2b5;font-variant-numeric:tabular-nums}
+  .ask{font-size:12.5px;color:var(--sub);margin:0 0 6px;letter-spacing:-.2px}
+  .raw{
+    font-size:16.5px;font-weight:800;line-height:1.55;letter-spacing:.4px;word-break:break-all;
+    background:#f4f7ff;border:1.4px dashed #c9d8fb;border-radius:11px;padding:10px 11px;color:#1f3b80;
+  }
+  .row{display:flex;gap:7px;margin-top:9px}
+  .tin{
+    flex:1; min-width:0; font-family:inherit; font-size:16px; font-weight:700;
+    color:var(--ink); background:#fbfcff; border:1.8px solid var(--line); border-radius:11px;
+    padding:11px 12px; line-height:1.4; letter-spacing:-.2px; outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .tin:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(47,109,246,.12)}
+  .tin.ok{border-color:var(--ok);background:var(--okbg);color:#0b6b41}
+  .tin.no{border-color:var(--no);background:var(--nobg);color:#a61f1f}
+  .tin:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+  .btn{
+    flex:0 0 auto; font-family:inherit; font-size:14px; font-weight:800; color:#fff;
+    background:var(--accent); border:0; border-radius:11px; padding:0 15px; line-height:1.2;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:#eef1f8;color:#4a5170}
+  .hint{font-size:11.5px;color:#9aa2b5;margin:7px 0 0;line-height:1.5}
+
+  .fb{font-size:13px;font-weight:800;border-radius:10px;padding:9px 11px;margin:10px 0 8px;letter-spacing:-.2px;line-height:1.55}
+  .fb.ok{background:var(--okbg);color:#0b7a46}
+  .fb.no{background:var(--nobg);color:#b02525}
+  .fb .mdl{display:block;margin-top:3px;font-size:13.5px;color:#1b2130;word-break:keep-all}
+  details.exp{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:0}
+  details.exp summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--accent);padding:9px 12px;display:flex;align-items:center;gap:5px}
+  details.exp summary::-webkit-details-marker{display:none}
+  details.exp summary::before{content:"\25B8";font-size:11px;transition:transform .15s}
+  details.exp[open] summary::before{transform:rotate(90deg)}
+  details.exp ol{margin:0;padding:0 12px 10px 30px}
+  details.exp li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:5px;letter-spacing:-.2px;word-break:keep-all}
+  details.exp li::marker{color:var(--accent);font-weight:800}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0;line-height:1.7}
+  .foot{text-align:center;font-size:11px;color:#a2a9ba;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>국어 · 띄어쓰기 41·42항 타이핑 20제</h1>
+  <p class="sub">띄어쓰기 없는 구절을 바르게 띄어서 직접 입력하세요 · 제41항 조사 6 / 대로·만큼·뿐·밖에 7 / 지·만·바·시·듯·차·판 7</p>
+
+  <details class="rules">
+    <summary>시험 전 제41·42항 핵심 규칙 30초 점검</summary>
+    <div class="rbody">
+      <h4>제41항 — 조사는 붙여 쓴다</h4>
+      <ul>
+        <li><b class="o">프로그래머였다 · 학생입니다 · 꿈은</b></li>
+        <li>조사가 겹쳐도, 어미 뒤에 붙어도 붙여 쓴다 → <b class="o">너에게서부터라도 · 서울에서처럼만 · 여기까지도 · 웃으면서까지도 · 먹고만</b></li>
+      </ul>
+      <h4>제42항 — 의존 명사는 띄어 쓴다</h4>
+      <ul>
+        <li><b>대로·만큼</b>: 체언+조사 → <b class="o">생각대로 · 바다만큼</b> / 관형사형 어미 뒤 → <b class="o">들은 대로 · 원하는 대로 · 노력한 만큼</b></li>
+        <li><b>뿐</b>: 체언 뒤 조사 → <b class="o">노력뿐이다 · 너뿐이다</b> / 관형사형 뒤 → <b class="o">웃을 뿐이다</b></li>
+        <li><b>밖에</b>: 조사 → <b class="o">수밖에 없다 · 하나밖에 없다</b></li>
+        <li><b>지</b>: 어미 → <b class="o">언제 올지</b> / 시간 경과 → <b class="o">만난 지 사흘</b></li>
+        <li><b>만</b>: 조사 → <b class="o">셋만</b> / 시간 경과·횟수 → <b class="o">두 시간 만에</b></li>
+        <li><b>바</b>: '것·곳' → <b class="o">느낀 바를 · 가야 할 바</b></li>
+        <li><b>시</b>: 접미사 → <b class="o">등한시하다</b> / 의존 명사 → <b class="o">위급할 시 · 입학 시</b></li>
+        <li><b>듯</b>: 어미 → <b class="o">날아가듯</b> / 의존 명사 → <b class="o">잠든 듯</b></li>
+        <li><b>차</b>: 접미사 → <b class="o">인사차</b> / 의존 명사 → <b class="o">나갔던 차에</b></li>
+        <li><b>판</b>: 합성어 → <b class="o">난장판</b> / 단위 → <b class="o">장기 세 판</b></li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="panel">
+    <div class="chips" id="partChips">
+      <button class="chip on" data-part="all">전체 20</button>
+      <button class="chip" data-part="josa">제41항 조사 6</button>
+      <button class="chip" data-part="dae">대로·만큼·뿐·밖에 7</button>
+      <button class="chip" data-part="ji">지·만·바·시·듯·차·판 7</button>
+    </div>
+    <div class="barWrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="barTxt" id="barTxt">0 / 20</span>
+    </div>
+    <div class="tools">
+      <button class="switch" id="wrongOnly">틀린 문제만 다시 풀기</button>
+      <button class="reset" id="reset">기록 지우기</button>
+      <span class="score">정답 <b id="scoreOk">0</b> / 푼 <b id="scoreDone">0</b></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">엔터나 [확인]을 누르면 바로 채점됩니다. 마침표·두 칸 띄기는 자동으로 봐줍니다.<br>진행 상황은 이 기기에 자동 저장됩니다.</p>
+</div>
+
+<script>
+const DATA = [{"n":1,"part":"josa","raw":"그는훌륭한선생님이었다","ans":"그는 훌륭한 선생님이었다","alt":[],"exp":["서술격 조사 '이다'의 활용형 '이었다'는 앞말에 붙여 씁니다. → 선생님이었다.","주격 조사 '는'도 앞말에 붙여 씁니다. → 그는.","관형사형 '훌륭한'은 뒤 체언과 띄어 씁니다. → 훌륭한 선생님."]},{"n":2,"part":"josa","raw":"집에서부터학교까지걸어갔다","ans":"집에서부터 학교까지 걸어갔다","alt":[],"exp":["'에서'와 '부터'는 각각 조사이므로 겹쳐도 통째로 붙여 씁니다. → 집에서부터.","'까지'도 조사라서 앞말에 붙여 씁니다. → 학교까지.","체언과 조사 사이는 띄지 않습니다. '집 에서부터'는 오답."]},{"n":3,"part":"josa","raw":"공부하기는커녕놀기만한다","ans":"공부하기는커녕 놀기만 한다","alt":[],"exp":["어미 뒤에 보조사가 붙어도 조사는 붙여 씁니다. → 공부하기는커녕.","'놀기'에 보조사 '만'이 붙은 '놀기만'도 붙여 씁니다.","용언 '한다'는 앞말과 띄어 씁니다. → 놀기만 한다."]},{"n":4,"part":"josa","raw":"동생에게서도연락이없다","ans":"동생에게서도 연락이 없다","alt":[],"exp":["'에게서'에 '도'가 더 붙어도 모두 조사라서 붙여 씁니다. → 동생에게서도.","'에게서 도'처럼 조사끼리 띄우면 틀립니다.","주격 조사 '이'도 앞말에 붙여 씁니다. → 연락이."]},{"n":5,"part":"josa","raw":"선생님께서도웃으셨다","ans":"선생님께서도 웃으셨다","alt":[],"exp":["높임 조사 '께서'와 보조사 '도'가 겹쳐도 붙여 씁니다. → 선생님께서도.","'웃으셨다'는 한 단어이므로 '웃 으셨다'로 나누지 않습니다.","같은 원리: 아버지께서도, 할머니께서는."]},{"n":6,"part":"josa","raw":"그가떠난뒤로는소식도없다","ans":"그가 떠난 뒤로는 소식도 없다","alt":[],"exp":["'뒤'에 조사 '로는'이 붙은 '뒤로는'은 붙여 씁니다.","'그가'의 주격 조사 '가', '소식도'의 보조사 '도'도 모두 붙여 씁니다.","관형사형 '떠난'은 뒤 체언과 띄어 씁니다. → 떠난 뒤."]},{"n":7,"part":"dae","raw":"생각한대로이루어졌다","ans":"생각한 대로 이루어졌다","alt":[],"exp":["관형사형 어미 '-(으)ㄴ' 뒤의 '대로'는 의존 명사이므로 띄어 씁니다. → 생각한 대로.","'생각한대로'처럼 붙여 쓰면 틀립니다.","체언 뒤에 조사로 쓰인 '대로'와 구별해야 합니다. → 규칙대로, 법대로."]},{"n":8,"part":"dae","raw":"규칙대로따라야한다","ans":"규칙대로 따라야 한다","alt":[],"exp":["체언 '규칙' 뒤에 조사로 쓰인 '대로'는 앞말에 붙여 씁니다. → 규칙대로.","'규칙 대로'처럼 띄어 쓰면 틀립니다.","'따라야 한다'는 본용언과 보조 용언이라 띄어 씁니다. → 따라야 한다."]},{"n":9,"part":"dae","raw":"하늘만큼땅만큼사랑해","ans":"하늘만큼 땅만큼 사랑해","alt":[],"exp":["체언 뒤에 조사로 쓰인 '만큼'은 앞말에 붙여 씁니다. → 하늘만큼, 땅만큼.","'만큼'은 하나의 조사이므로 '만 큼'으로 나누지 않습니다.","관형사형 어미 뒤의 '만큼'은 의존 명사라 띄어 씁니다. → 피곤한 만큼."]},{"n":10,"part":"dae","raw":"웃을수밖에없었다","ans":"웃을 수밖에 없었다","alt":[],"exp":["'수'는 의존 명사이므로 '웃을 수'로 띄어 씁니다. → 웃을 수.","'밖에'는 조사이므로 앞말에 붙여 씁니다. → 수밖에. '수 밖에'는 오답.","먹을 수밖에, 갈 수밖에 없었다도 모두 같은 원리입니다."]},{"n":11,"part":"dae","raw":"피곤한만큼잘잤다","ans":"피곤한 만큼 잘 잤다","alt":[],"exp":["관형사형 어미 '-(으)ㄴ' 뒤의 '만큼'은 의존 명사이므로 띄어 씁니다. → 피곤한 만큼.","체언 뒤에 조사로 쓰인 '만큼'은 붙여 씁니다. → 하늘만큼.","'잘'은 부사이므로 뒤 용언과 띄어 씁니다. → 잘 잤다."]},{"n":12,"part":"dae","raw":"너뿐만아니라모두왔다","ans":"너뿐만 아니라 모두 왔다","alt":[],"exp":["체언 뒤에 조사로 쓰인 '뿐'은 붙여 씁니다. → 너뿐.","'뿐'에 보조사 '만'이 더 붙어도 붙여 씁니다. → 너뿐만.","'아니라'는 용언이므로 띄어 씁니다. → 아니라 모두 왔다."]},{"n":13,"part":"dae","raw":"할수있는만큼만해라","ans":"할 수 있는 만큼만 해라","alt":[],"exp":["'수'는 의존 명사이므로 '할 수'로 띄어 씁니다. → 할 수.","관형사형 '있는' 뒤의 '만큼'은 의존 명사라 띄어 씁니다. → 있는 만큼.","'만큼' 뒤에 보조사 '만'이 붙으면 붙여 씁니다. → 만큼만."]},{"n":14,"part":"ji","raw":"만난지얼마나됐는지모르겠다","ans":"만난 지 얼마나 됐는지 모르겠다","alt":[],"exp":["시간의 경과를 나타내는 '지'는 의존 명사라 띄어 씁니다. → 만난 지.","의문·추측을 나타내는 어미 '-(으)ㄴ지'는 앞말에 붙여 씁니다. → 됐는지.","'얼마나'는 부사, '모르겠다'는 한 단어이므로 각각 띄어 씁니다."]},{"n":15,"part":"ji","raw":"내가바라는바는평화다","ans":"내가 바라는 바는 평화다","alt":[],"exp":["'것·곳'의 뜻을 지닌 '바'는 의존 명사이므로 띄어 씁니다. → 바라는 바.","'바'에 보조사 '는'이 붙은 '바는'은 붙여 씁니다.","'바라다'의 활용형 '바라는'은 한 단어라 '바 라는'으로 나누지 않습니다."]},{"n":16,"part":"ji","raw":"중요시해야할문제이다","ans":"중요시해야 할 문제이다","alt":[],"exp":["'그렇게 여김'의 뜻을 더하는 접미사 '시'는 앞말에 붙여 씁니다. → 중요시.","'할'은 관형사형 어미이므로 뒤 체언과 띄어 씁니다. → 할 문제.","서술격 조사 '이다'는 앞말에 붙여 씁니다. → 문제이다."]},{"n":17,"part":"ji","raw":"위급할시에는신고해라","ans":"위급할 시에는 신고해라","alt":[],"exp":["'경우'를 뜻하는 '시'는 의존 명사이므로 띄어 씁니다. → 위급할 시.","'시'에 조사가 붙은 '시에는'은 붙여 씁니다. → 시에는.","'비상시·평상시'는 한 단어지만 '입학 시·문제 발생 시'는 띄어 씁니다."]},{"n":18,"part":"ji","raw":"그는아는듯모르는듯웃었다","ans":"그는 아는 듯 모르는 듯 웃었다","alt":[],"exp":["'것처럼'의 뜻을 지닌 의존 명사 '듯'은 띄어 씁니다. → 아는 듯, 모르는 듯.","어미 '-듯'은 앞말에 붙여 씁니다. → 날아가듯, 흘러가듯.","'듯이'로 쓰여도 '듯'은 의존 명사라 띄어 씁니다. → 본 듯이."]},{"n":19,"part":"ji","raw":"고향에갔던차에만났다","ans":"고향에 갔던 차에 만났다","alt":[],"exp":["'기회'를 뜻하는 의존 명사 '차'는 띄어 씁니다. → 갔던 차에.","목적을 더하는 접미사 '차'는 붙여 씁니다. → 인사차, 안부차.","'차'에 조사 '에'가 붙은 '차에'는 붙여 씁니다. '차 에'는 오답."]},{"n":20,"part":"ji","raw":"오랜만에한판붙자","ans":"오랜만에 한 판 붙자","alt":[],"exp":["'오랜만'은 한 단어이므로 '오랜 만에'로 나누지 않습니다. → 오랜만에.","단위를 세는 '판'은 의존 명사이므로 띄어 씁니다. → 한 판.","'난장판·놀음판·씨름판'은 한 단어 합성어라 붙여 씁니다."]}];
+const PART = {josa:["제41항 조사","b1"], dae:["대로·만큼·뿐·밖에","b2"], ji:["지·만·바·시·듯·차·판","b3"]};
+const KEY = "kor-spacing-type-20-quiz-v1";
+
+function norm(s){
+  return String(s).replace(/\u00a0/g," ").replace(/\s+/g," ").trim().replace(/[.?!。？！]+$/,"").trim();
+}
+function check(d, v){
+  const u = norm(v);
+  if(!u) return false;
+  if(u === norm(d.ans)) return true;
+  for(let i=0;i<(d.alt||[]).length;i++) if(u === norm(d.alt[i])) return true;
+  return false;
+}
+
+let state = {part:"all", wrongOnly:false, wrongIds:[], done:{}};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(s && typeof s === "object" && s.done) state.done = s.done;
+}catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({done:state.done})); }catch(e){} }
+
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function cardHTML(d){
+  const r = state.done[d.n];
+  const answered = !!r;
+  const p = PART[d.part];
+  let body = "";
+  if(answered){
+    const ok = r.ok;
+    body = '<div class="row">' +
+      '<input class="tin ' + (ok?"ok":"no") + '" type="text" value="' + esc(r.v) + '" disabled ' +
+      'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="' + d.n + '번 입력">' +
+      '<button class="btn ghost" data-retry="' + d.n + '">다시</button></div>' +
+      '<div class="fb ' + (ok?"ok":"no") + '">' + (ok ? "⭕ 정답!" : "❌ 오답 — 내 답: " + esc(r.v)) +
+      '<span class="mdl">모범 답안: ' + esc(d.ans) + '</span></div>' +
+      '<details class="exp" open><summary>해설</summary><ol>' +
+      d.exp.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ol></details>';
+  }else{
+    body = '<div class="row">' +
+      '<input class="tin" type="text" data-in="' + d.n + '" placeholder="띄어 써서 입력" ' +
+      'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="' + d.n + '번 입력">' +
+      '<button class="btn" data-go="' + d.n + '">확인</button></div>' +
+      '<p class="hint">예: 띄어쓰기만 바르게 → 맞춤법은 그대로 두세요.</p>';
+  }
+  return '<section class="card" data-n="' + d.n + '">' +
+    '<div class="chead"><span class="badge ' + p[1] + '">' + p[0] + '</span>' +
+    '<span class="num">' + d.n + '번</span></div>' +
+    '<p class="ask">아래 구절을 바르게 띄어 써 보세요.</p>' +
+    '<div class="raw">' + esc(d.raw) + '</div>' + body + '</section>';
+}
+
+function stats(){
+  let done = 0, ok = 0;
+  DATA.forEach(function(d){ const r = state.done[d.n]; if(r){ done++; if(r.ok) ok++; } });
+  const pct = Math.round(done / DATA.length * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("barTxt").textContent = done + " / " + DATA.length + " (" + pct + "%)";
+  document.getElementById("scoreOk").textContent = ok;
+  document.getElementById("scoreDone").textContent = done;
+  document.getElementById("wrongOnly").classList.toggle("on", state.wrongOnly);
+}
+
+function render(){
+  const list = document.getElementById("list");
+  let items = DATA.filter(function(d){ return state.part === "all" || d.part === state.part; });
+  if(state.wrongOnly) items = items.filter(function(d){ return state.wrongIds.indexOf(d.n) >= 0; });
+  list.innerHTML = items.length ? items.map(cardHTML).join("")
+    : '<div class="empty">' + (state.wrongOnly ? '틀린 문제가 없어요.<br>전체 문제로 돌아가 새로 풀어 보세요.' : '이 유형에 문제가 없어요.') + '</div>';
+  stats();
+}
+
+function submit(n){
+  const d = DATA.find(function(x){ return x.n === n; });
+  const card = document.querySelector('.card[data-n="' + n + '"]');
+  if(!d || !card) return;
+  const inp = card.querySelector('input[data-in="' + n + '"]');
+  if(!inp) return;
+  const v = inp.value;
+  if(!norm(v)){ inp.focus(); return; }
+  state.done[n] = {ok: check(d, v), v: v};
+  save();
+  card.outerHTML = cardHTML(d);
+  stats();
+  const nc = document.querySelector('.card[data-n="' + n + '"]');
+  if(nc) nc.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+
+document.getElementById("partChips").addEventListener("click", function(e){
+  const b = e.target.closest(".chip"); if(!b) return;
+  state.part = b.dataset.part;
+  document.querySelectorAll("#partChips .chip").forEach(function(c){ c.classList.toggle("on", c === b); });
+  render();
+});
+
+const list = document.getElementById("list");
+list.addEventListener("click", function(e){
+  const go = e.target.closest("button[data-go]");
+  if(go){ submit(Number(go.dataset.go)); return; }
+  const rt = e.target.closest("button[data-retry]");
+  if(rt){
+    const n = Number(rt.dataset.retry);
+    delete state.done[n]; save();
+    const d = DATA.find(function(x){ return x.n === n; });
+    const card = rt.closest(".card");
+    if(d && card) card.outerHTML = cardHTML(d);
+    stats();
+    const inp = document.querySelector('.card[data-n="' + n + '"] input[data-in="' + n + '"]');
+    if(inp) inp.focus();
+  }
+});
+list.addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  const inp = e.target.closest("input[data-in]");
+  if(!inp) return;
+  e.preventDefault();
+  submit(Number(inp.dataset.in));
+});
+list.addEventListener("focusin", function(e){
+  const inp = e.target.closest("input[data-in]");
+  if(!inp) return;
+  setTimeout(function(){ inp.scrollIntoView({block:"center", behavior:"smooth"}); }, 250);
+});
+
+document.getElementById("wrongOnly").addEventListener("click", function(){
+  if(!state.wrongOnly){
+    const ids = [];
+    DATA.forEach(function(d){ const r = state.done[d.n]; if(r && !r.ok) ids.push(d.n); });
+    if(ids.length === 0){ alert("아직 틀린 문제가 없어요. 먼저 문제를 풀어 보세요!"); return; }
+    state.wrongIds = ids;
+    ids.forEach(function(n){ delete state.done[n]; });
+    state.wrongOnly = true;
+    save();
+  }else{
+    state.wrongOnly = false; state.wrongIds = [];
+  }
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+document.getElementById("reset").addEventListener("click", function(){
+  if(!confirm("푼 기록을 모두 지울까요?")) return;
+  state.done = {}; state.wrongOnly = false; state.wrongIds = [];
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
