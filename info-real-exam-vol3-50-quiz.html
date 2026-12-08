@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>정보 · 기말 실전 모의고사 3회 (50제)</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2130; --sub:#6b7488; --line:#e4e8f1;
+    --accent:#2f6df6; --accent2:#e8f0ff;
+    --ok:#12a05c; --okbg:#e9f9f0; --no:#e03131; --nobg:#fdecec;
+    --pivot:#e8590c; --low:#1c7ed6; --high:#12915a; --mid:#7048e8;
+    --p1:#12a05c; --p2:#2f6df6; --p3:#e8590c; --p4:#7048e8; --p5:#0c8599;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding:14px 13px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:2px 0 4px;letter-spacing:-.6px;font-weight:800}
+  .sub{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+
+  details.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:0 0 12px}
+  details.rules summary{font-size:13px;font-weight:800;color:#39415a;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .15s}
+  details.rules[open] summary::before{transform:rotate(90deg)}
+  details.rules .rbody{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+  details.rules h4{margin:12px 0 5px;font-size:12.5px;color:var(--accent);letter-spacing:-.2px}
+  details.rules h4:first-child{margin-top:0}
+  details.rules ul{margin:0;padding-left:16px}
+  details.rules li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:3px}
+
+  .panel{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    margin:0 -13px 9px; padding:8px 13px 8px; border-bottom:1px solid rgba(27,33,48,.06);
+  }
+  .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1.4px solid var(--line); background:#fff; color:#4a5170;
+    border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700;
+    font-family:inherit; line-height:1.2;
+  }
+  .chip.on{background:#39415a;border-color:#39415a;color:#fff}
+  .chip[data-part="data"].on{background:var(--p2);border-color:var(--p2)}
+  .chip[data-part="algo"].on{background:var(--p3);border-color:var(--p3)}
+  .chip[data-part="py"].on{background:var(--p4);border-color:var(--p4)}
+  .chip[data-part="ai"].on{background:var(--p5);border-color:var(--p5)}
+  .barWrap{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+  .bar{flex:1;height:7px;border-radius:99px;background:#e3e8f2;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f6df6,#12a05c);transition:width .25s}
+  .barTxt{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tools{display:flex;align-items:center;gap:6px}
+  .switch{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:11.5px;font-weight:800;color:#4a5170;background:#fff;border:1.4px solid var(--line);
+    border-radius:999px;padding:6px 10px;line-height:1.2;
+  }
+  .switch.on{color:#b02525;border-color:#f3c2c2;background:#fff5f5}
+  .tools .reset{font-family:inherit;font-size:11px;font-weight:700;color:var(--sub);background:none;border:0;padding:6px 2px}
+  .score{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .score b{color:var(--accent);font-size:13px}
+
+  .card{background:var(--card);border-radius:16px;padding:13px 13px 14px;margin-bottom:11px;box-shadow:0 1px 10px rgba(27,33,48,.05)}
+  .chead{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:2.5px 6px;letter-spacing:-.2px}
+  .b1{background:var(--p1)} .b2{background:var(--p2)} .b3{background:var(--p3)} .b4{background:var(--p4)} .b5{background:var(--p5)}
+  .lv{font-size:10.5px;font-weight:800;border-radius:6px;padding:2.5px 6px;background:#f0f2f8;color:#5a6379}
+  .lv.l1{background:#e9f9f0;color:#0b7a46} .lv.l2{background:#e8f0ff;color:#1e51c0} .lv.l3{background:#fff2e9;color:#b34700}
+  .num{margin-left:auto;font-size:11.5px;font-weight:800;color:#9aa2b5;font-variant-numeric:tabular-nums}
+  .q{font-size:15px;font-weight:700;line-height:1.6;letter-spacing:-.3px;word-break:keep-all;margin:0}
+
+  pre.code{
+    background:#1e2433;color:#e8edf7;border-radius:11px;padding:11px 12px;margin:11px 0 4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-size:12.8px;line-height:1.62;overflow-x:auto;white-space:pre;tab-size:4;
+    -webkit-overflow-scrolling:touch;
+  }
+  pre.ascii{
+    background:#f8fafd;color:#33405c;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:11px 0 4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+    overflow-x:auto;white-space:pre;
+  }
+
+  .arrWrap{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:8px 7px 5px;margin:11px 0 3px;overflow-x:auto}
+  .arr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-width:0}
+  .cell{min-width:0}
+  .badgeRow{height:15px;display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-bottom:3px}
+  .bg{font-size:9px;font-weight:800;color:#fff;border-radius:5px;padding:1px 3px;letter-spacing:-.3px;line-height:1.15}
+  .bg.pivot{background:var(--pivot)} .bg.low{background:var(--low)}
+  .bg.high{background:var(--high)} .bg.mid{background:var(--mid)}
+  .box{height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;
+    border:2px solid var(--line);font-size:clamp(11px,3.6vw,15px);font-weight:800;font-variant-numeric:tabular-nums}
+  .box.m-pivot{border-color:var(--pivot);background:#fff4ec;color:#a53f00}
+  .box.m-low{border-color:var(--low);background:#eef5fe;color:#155ea8}
+  .box.m-high{border-color:var(--high);background:#ecfaf2;color:#0b7a46}
+  .box.m-mid{border-color:var(--mid);background:#f3efff;color:#5631c4}
+  .ixrow{margin-top:3px}
+  .ix{text-align:center;font-size:9.5px;color:#9aa2b5;font-variant-numeric:tabular-nums;font-weight:700}
+
+  .opts{margin-top:10px}
+  .opt{
+    display:flex;gap:9px;width:100%;text-align:left;font-family:inherit;
+    background:#fbfcff;border:1.6px solid var(--line);border-radius:12px;
+    padding:10px 11px;margin-bottom:7px;font-size:14px;font-weight:600;color:var(--ink);
+    line-height:1.45;letter-spacing:-.2px;word-break:keep-all;
+  }
+  .opt:last-child{margin-bottom:0}
+  .opt .ol{width:20px;height:20px;flex:0 0 20px;border-radius:6px;background:#eef1f8;color:#67718a;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.correct .ol{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--no);background:var(--nobg)}
+  .opt.wrong .ol{background:var(--no);color:#fff}
+  .opt.correct .ot::after{content:"  ✓";color:var(--ok);font-weight:800}
+  .opt.wrong .ot::after{content:"  ✕";color:var(--no);font-weight:800}
+
+  .fb{font-size:13px;font-weight:800;border-radius:10px;padding:9px 11px;margin:11px 0 8px;letter-spacing:-.2px}
+  .fb.ok{background:var(--okbg);color:#0b7a46}
+  .fb.no{background:var(--nobg);color:#b02525}
+  .fb.mid{background:var(--accent2);color:#1e51c0}
+  details.exp{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:0;margin-top:0}
+  details.exp summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--accent);padding:9px 12px;display:flex;align-items:center;gap:5px}
+  details.exp summary::-webkit-details-marker{display:none}
+  details.exp summary::before{content:"▸";font-size:11px;transition:transform .15s}
+  details.exp[open] summary::before{transform:rotate(90deg)}
+  details.exp ol{margin:0;padding:0 12px 10px 30px}
+  details.exp li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:5px;letter-spacing:-.2px;word-break:keep-all}
+  details.exp li::marker{color:var(--accent);font-weight:800}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0;line-height:1.7}
+  .foot{text-align:center;font-size:11px;color:#a2a9ba;margin-top:16px;line-height:1.6}
+  .chips{flex-wrap:wrap;overflow:visible}
+  .opt.codeopt .ot{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:12.4px;line-height:1.55;letter-spacing:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>정보 · 기말 실전 모의고사 3회 (50제)</h1>
+  <p class="sub">충북외고 1학년 정보 · 기말 직전 실전 모의고사 3회 50제 · 데이터·암호화 10 / 알고리즘 17 / 파이썬 13 / 인공지능·인간 10<br>1·2회와 겹치지 않는 새 배열·새 코드로 만들었습니다. 개념 문제와 계산·추적 문제(퀵 정렬·이진 탐색·버블/삽입·DFS/BFS·코드 실행)를 실제 시험지처럼 골고루 섞었고, 답을 고르면 바로 채점되고 해설에 추적 과정이 나옵니다.</p>
+
+    <details class="rules">
+    <summary>시험 1분 전 훑기 — 개념 + 계산 규칙</summary>
+    <div class="rbody">
+      <h4>데이터 · 압축 · 암호 (앞 단원)</h4>
+      <ul>
+        <li>손실 압축(MP3·JPG, 일부 버림) vs 무손실 압축(ZIP·PNG, 원본 그대로 복원)</li>
+        <li>RLE = (반복 횟수 + 값), 같은 값이 길게 반복될수록 압축률이 좋다</li>
+        <li>용량 = 가로 × 세로 × 픽셀당 비트 ÷ 8 (바이트) → ÷1024 (KB)</li>
+        <li>시저 암호 = 알파벳을 정한 칸 수만큼 이동 (복호화는 반대로)</li>
+        <li>대칭키(같은 키) / 공개키(공개키로 암호화, 개인키로 복호화) / 해시(한 방향, 복원 불가)</li>
+        <li>빅데이터 3V = 양(Volume)·속도(Velocity)·다양성(Variety) / 추상화·문제 분해·모델링</li>
+      </ul>
+      <h4>퀵 정렬 (프린트 21쪽 규칙)</h4>
+      <ul>
+        <li>영역의 <b>첫 요소 = pivot</b>, <b>두 번째 = low</b>, <b>마지막 = high</b></li>
+        <li><b>low</b>는 pivot보다 <b>큰</b> 값을 찾을 때까지 오른쪽으로, <b>high</b>는 pivot보다 <b>작은</b> 값을 찾을 때까지 왼쪽으로</li>
+        <li>low &lt; high 이면 교환, low &gt; high 로 엇갈리면 pivot과 high 자리 값을 교환 → pivot 고정</li>
+        <li>고정된 pivot의 왼쪽·오른쪽 영역에 같은 방법을 반복</li>
+      </ul>
+      <h4>이진 탐색 · 버블 · 삽입</h4>
+      <ul>
+        <li>이진 탐색은 정렬된 데이터에서만, <b>mid = (low + high) // 2</b>, 비교마다 범위 절반</li>
+        <li>arr[mid] &lt; 찾는 값 → low = mid + 1 / arr[mid] &gt; 찾는 값 → high = mid - 1 / low &gt; high면 '없음'</li>
+        <li>버블: 이웃 비교·교환, 1회전이면 가장 큰 값이 맨 뒤 확정 / 삽입: 정렬된 부분에 끼워 넣기</li>
+      </ul>
+      <h4>그래프 · 스택 · 큐</h4>
+      <ul>
+        <li>무방향 인접 행렬은 대칭 → 간선 수 = (1의 개수) ÷ 2, 차수 = 그 행의 1의 개수</li>
+        <li>DFS = 스택(재귀), 깊이 내려가다 막히면 되돌아옴 / BFS = 큐, 가까운 정점부터</li>
+        <li>스택 LIFO / 큐 FIFO</li>
+      </ul>
+      <h4>파이썬</h4>
+      <ul>
+        <li><b>//</b> 몫, <b>%</b> 나머지, <b>**</b> 거듭제곱(먼저 계산), range(시작, 끝, 간격) — 끝 미포함</li>
+        <li>슬라이스 [a:b] = a부터 b <b>바로 앞</b>까지, [-n:] = 뒤에서 n개, 2차원은 [행][열]</li>
+        <li>while + break = 반복 완전히 끝냄, continue = 이번만 건너뜀</li>
+        <li>return이 없으면 None, open('파일','w')는 새로 쓰기, 'r'은 파일이 없으면 오류</li>
+      </ul>
+      <h4>인공지능 · 사람 (뒷 단원)</h4>
+      <ul>
+        <li>지능 에이전트: 센서(인식) → 추론(판단) → 액추에이터(행동) / 특성: 자율성·반응성·목표 지향성·사회성</li>
+        <li>지도학습(분류·회귀) / 비지도학습(군집) / 강화학습(보상·시행착오)</li>
+        <li>훈련 데이터와 평가 데이터는 나눈다 / 과대적합 = 훈련에만 잘 맞음 / 데이터 편향</li>
+        <li>인간 중심 AI: 최종 판단과 책임은 사람, 딥페이크·개인정보 침해는 윤리 문제</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="panel">
+        <div class="chips" id="partChips">
+      <button class="chip on" data-part="all">전체 50</button>
+      <button class="chip" data-part="data">데이터·암호화 10</button>
+      <button class="chip" data-part="algo">알고리즘 17</button>
+      <button class="chip" data-part="py">파이썬 13</button>
+      <button class="chip" data-part="ai">인공지능·인간 10</button>
+    </div>
+    <div class="barWrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="barTxt" id="barTxt">0 / 50</span>
+    </div>
+    <div class="tools">
+      <button class="switch" id="wrongOnly">틀린 문제만 다시 풀기</button>
+      <button class="reset" id="reset">기록 지우기</button>
+      <span class="score">정답 <b id="scoreOk">0</b> / 푼 <b id="scoreDone">0</b></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">선지를 누르면 바로 채점되고 해설이 열립니다.<br>진행 상황은 이 기기에 자동 저장됩니다.</p>
+</div>
+
+<script>
+const DATA = [{"n":1,"part":"data","lv":1,"q":"게임을 만들 때 실제 사람의 근육·혈관 같은 세부 정보는 모두 빼고, 충돌 판정에 필요한 캐릭터의 크기와 위치만 남겼다. 이런 과정과 가장 가까운 것은?","code":null,"viz":null,"opts":["압축 — 데이터의 크기를 줄여 저장 공간을 아끼는 것","추상화 — 문제 해결에 필요한 핵심만 남기고 나머지를 없애 단순하게 만드는 것","모델링 — 현실의 문제를 식이나 규칙으로 바꾸는 것","문제 분해 — 큰 문제를 작은 문제 여러 개로 나누는 것"],"ans":1,"exp":["충돌 판정에 필요한 크기·위치만 남기고 근육·혈관 같은 세부 정보를 지웠습니다.","이렇게 목적에 필요한 핵심만 남기는 것이 추상화입니다.","모델링은 식·규칙으로 표현하는 것, 문제 분해는 작은 문제로 나누는 것이라 이 상황과 다릅니다."]},{"n":2,"part":"algo","lv":2,"q":"배열 [52, 17, 88, 31, 64, 9, 45]에 프린트 21쪽 규칙(분할 영역의 첫 요소 = pivot, 두 번째 요소 = low, 마지막 요소 = high, 인덱스는 0부터)으로 퀵 정렬을 시작할 때 pivot · low · high로 옳은 것은?","code":null,"viz":{"array":[52,17,88,31,64,9,45],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["pivot 52(0번) · low 17(1번) · high 9(5번)","pivot 52(0번) · low 17(1번) · high 45(6번)","pivot 45(6번) · low 52(0번) · high 9(5번)","pivot 31(3번) · low 52(0번) · high 45(6번)"],"ans":1,"exp":["영역의 첫 요소 52가 pivot(0번)입니다.","그다음 요소 17이 low(1번), 마지막 요소 45가 high(6번)입니다.","low는 pivot보다 큰 값을 찾아 오른쪽으로, high는 pivot보다 작은 값을 찾아 왼쪽으로 움직입니다."]},{"n":3,"part":"py","lv":1,"q":"다음 코드의 실행 결과는?","code":"print(2 + 3 * 4 ** 2 // 8, 17 % 5 * 2)","viz":null,"opts":["8 2","24 4","8 4","6 4"],"ans":2,"exp":["**는 거듭제곱이라 4 ** 2 = 16을 가장 먼저 계산합니다.","3 * 16 // 8 = 48 // 8 = 6이고, 앞의 2를 더해 8입니다.","17 % 5 = 2이고 2 * 2 = 4이므로 '8 4'가 출력됩니다."]},{"n":4,"part":"ai","lv":1,"q":"로봇 청소기가 벽과 장애물을 알아보는 초음파 센서의 역할을 지능 에이전트의 구성 요소로 옳게 설명한 것은?","code":null,"viz":null,"opts":["받아들인 정보로 무엇을 할지 판단하는 부분(추론)","환경의 정보를 받아들이는 인식 부분(센서)","판단한 대로 실제로 움직이는 부분(액추에이터)","학습한 결과를 저장해 두는 부분(데이터 저장소)"],"ans":1,"exp":["센서는 카메라·초음파 센서처럼 환경의 정보를 받아들이는 인식 부분입니다.","받아들인 정보로 판단하는 것은 추론, 실제로 움직이는 것은 액추에이터입니다.","그래서 센서의 역할은 '인식'입니다."]},{"n":5,"part":"algo","lv":2,"q":"정렬된 배열 [8, 15, 23, 37, 44, 56, 69, 78, 91, 100]에서 69를 이진 탐색할 때, 첫 번째 비교(mid)를 한 직후에 찾을 범위의 인덱스는? (인덱스 0부터, mid = (low+high)//2)","code":null,"viz":{"array":[8,15,23,37,44,56,69,78,91,100],"marks":{"4":["mid"]}},"opts":["0번 ~ 4번 (low = 0, high = 4)","6번 ~ 9번 (low = 6, high = 9)","5번 ~ 6번 (low = 5, high = 6)","5번 ~ 9번 (low = 5, high = 9)"],"ans":3,"exp":["low = 0, high = 9에서 mid = (0 + 9) // 2 = 4 → 값 44입니다.","44 < 69이므로 찾는 값은 오른쪽에 있습니다. 그래서 low = mid + 1 = 5로 옮깁니다.","high는 그대로 9이므로 다음에 찾을 범위는 5번 ~ 9번입니다."]},{"n":6,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"s = 'keyboard'\nprint(s[:3], s[4:6])","viz":null,"opts":["key bo","boa oa","key oar","key oa"],"ans":3,"exp":["s[:3]은 처음부터 3번 바로 앞까지라 k, e, y입니다.","s[4:6]은 4번부터 6번 바로 앞까지라 o, a입니다.","그래서 'key oa'가 출력됩니다."]},{"n":7,"part":"data","lv":2,"q":"문자열 BBCCCCAAADDDDD를 (반복 횟수 + 문자) 형태의 RLE로 압축한 결과는?","code":null,"viz":null,"opts":["B2C4A3D5","2B4C3A4D","2B4C3A5D","3B4C2A5D"],"ans":2,"exp":["B 2개 → 2B, C 4개 → 4C, A 3개 → 3A, D 5개 → 5D로 적습니다.","원래 14글자가 2B4C3A5D(8글자)로 줄었습니다.","'횟수+문자' 순서를 바꾸면 뜻이 달라지니 순서를 꼭 지켜야 합니다."]},{"n":8,"part":"algo","lv":2,"q":"버블 정렬로 [46, 12, 27, 5, 33, 21]을 오름차순 정렬할 때, 1회전(이웃한 두 값을 끝까지 비교·교환)을 마친 배열은?","code":null,"viz":{"array":[46,12,27,5,33,21],"marks":{}},"opts":["[12, 27, 5, 33, 21, 46]","[46, 12, 27, 5, 33, 21]","[12, 27, 5, 21, 33, 46]","[12, 5, 27, 33, 21, 46]"],"ans":0,"exp":["(46,12) 교환 → [12, 46, 27, 5, 33, 21]","(46,27) 교환 → [12, 27, 46, 5, 33, 21], (46,5) 교환 → [12, 27, 5, 46, 33, 21]","(46,33) 교환 → [12, 27, 5, 33, 46, 21], (46,21) 교환 → 맨 뒤에 46이 확정됩니다."]},{"n":9,"part":"ai","lv":1,"q":"다음 중 지능 에이전트의 특성으로 보기 어려운 것은?","code":null,"viz":null,"opts":["자율성 — 사람의 지시 없이 스스로 판단하는 능력","반응성 — 환경의 변화를 감지해 즉시 행동을 바꾸는 능력","압축성 — 데이터를 작은 크기로 줄이는 능력","목표 지향성 — 목표를 세우고 그 목표를 향해 행동하는 능력"],"ans":2,"exp":["지능 에이전트의 대표 특성은 자율성·반응성·목표 지향성·사회성입니다.","압축성은 데이터를 줄이는 기술이지 에이전트의 특성이 아닙니다.","사회성은 사람이나 다른 에이전트와 정보를 주고받는 능력입니다."]},{"n":10,"part":"algo","lv":3,"q":"배열 [52, 17, 88, 31, 64, 9, 45]에 퀵 정렬을 시작해 첫 번째 교환이 끝난 직후의 배열은?","code":null,"viz":{"array":[52,17,88,31,64,9,45],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["[52, 17, 88, 31, 64, 9, 45]","[52, 17, 88, 31, 9, 64, 45]","[52, 17, 45, 31, 9, 64, 88]","[52, 17, 45, 31, 64, 9, 88]"],"ans":3,"exp":["시작: pivot 52(0번), low 1번(17), high 6번(45).","low: 17 < 52이므로 2번(88)에서 멈춥니다. high: 45 < 52이므로 6번에서 바로 멈춥니다.","low(2) < high(6)이므로 88과 45를 교환 → [52, 17, 45, 31, 64, 9, 88]입니다."]},{"n":11,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"total = 0\nfor i in range(5, 0, -2):\n    total += i\nprint(total)","viz":null,"opts":["15","9","6","12"],"ans":1,"exp":["range(5, 0, -2)는 5에서 시작해 2씩 줄어들며 0 전까지이므로 5, 3, 1입니다.","5 + 3 + 1 = 9입니다.","간격이 -2라서 값이 작아지는 방향으로 반복됩니다."]},{"n":12,"part":"data","lv":2,"q":"택시의 위치 정보가 1초마다 끊임없이 쏟아지고, 그 데이터를 거의 실시간으로 처리해야 한다. 이렇게 데이터가 빠르게 생기고 처리되는 것은 빅데이터 3V 중 무엇인가?","code":null,"viz":null,"opts":["속도(Velocity) — 데이터가 빠르게 생기고 처리되는 것","양(Volume) — 데이터의 전체 크기가 매우 큰 것","다양성(Variety) — 영상·음성·글처럼 형태가 여러 가지인 것","정확성(Accuracy) — 데이터가 얼마나 틀림없는 것인지"],"ans":0,"exp":["3V는 양(Volume)·속도(Velocity)·다양성(Variety)입니다.","1초마다 쏟아져 실시간으로 처리해야 하는 것은 속도입니다.","정확성은 3V에 들어가지 않습니다."]},{"n":13,"part":"algo","lv":3,"q":"위 인접 행렬로 나타낸 무방향 그래프에서 A에서 시작해 깊이 우선 탐색(DFS)할 때 방문 순서는? (이웃은 알파벳 순서로 방문)","code":"      A  B  C  D  E  F\n   A [ 0  1  0  1  0  0 ]\n   B [ 1  0  1  0  0  0 ]\n   C [ 0  1  0  0  1  0 ]\n   D [ 1  0  0  0  1  0 ]\n   E [ 0  0  1  1  0  1 ]\n   F [ 0  0  0  0  1  0 ]","viz":null,"opts":["A → B → D → C → E → F","A → C → B → D → E → F","A → B → C → D → E → F","A → B → C → E → D → F"],"ans":3,"exp":["A에서 B로 내려가고, B에서 C로 계속 내려갑니다.","C에서 E로 가면 E의 이웃 C·D·F 중 D를 먼저 방문하고, D는 더 갈 곳이 없어 되돌아옵니다.","E로 돌아와 F를 방문 → A → B → C → E → D → F입니다."]},{"n":14,"part":"ai","lv":2,"q":"사진을 보고 고양이·강아지·토끼 중 무엇인지 맞히는 문제는 지도학습의 어떤 유형인가?","code":null,"viz":null,"opts":["회귀","군집","분류","강화학습"],"ans":2,"exp":["정해진 범주(고양이·강아지·토끼) 중 하나를 맞히는 것은 분류입니다.","회귀는 집값·기온처럼 연속된 숫자를 예측하는 문제입니다.","군집은 정답 레이블 없이 비슷한 것끼리 묶는 비지도학습입니다."]},{"n":15,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"score = 88\nif score >= 90:\n    print('수')\nelif score >= 80:\n    print('우')\nelse:\n    print('미')","viz":null,"opts":["수","미","아무것도 출력되지 않는다","우"],"ans":3,"exp":["score는 88이라 score >= 90은 거짓입니다.","다음 elif의 score >= 80이 참이므로 '우'가 출력됩니다.","elif는 위의 조건이 거짓일 때만 확인합니다."]},{"n":16,"part":"algo","lv":2,"q":"삽입 정렬로 [41, 18, 7, 35, 26]을 오름차순 정렬할 때, 두 번째 값 18을 끼워 넣는 1단계를 마친 배열은?","code":null,"viz":{"array":[41,18,7,35,26],"marks":{}},"opts":["[18, 41, 7, 35, 26]","[41, 18, 7, 35, 26]","[18, 7, 41, 35, 26]","[7, 18, 41, 35, 26]"],"ans":0,"exp":["41 하나는 이미 정렬된 상태이고, 18은 41보다 작으므로 41 앞으로 갑니다.","결과는 [18, 41, 7, 35, 26]입니다.","삽입 정렬은 앞에서부터 정렬된 부분에 새 값을 알맞은 자리에 끼워 넣습니다."]},{"n":17,"part":"data","lv":3,"q":"가로 640픽셀, 세로 480픽셀인 사진을 한 픽셀당 24비트(트루컬러)로 저장할 때 필요한 용량은?","code":null,"viz":null,"opts":["450KB","1,800KB","900KB","7,200KB"],"ans":2,"exp":["전체 픽셀 수 = 640 × 480 = 307,200픽셀입니다.","필요한 비트 = 307,200 × 24 = 7,372,800비트입니다.","8비트 = 1바이트이므로 921,600바이트, 1024바이트 = 1KB이므로 900KB입니다."]},{"n":18,"part":"algo","lv":3,"q":"배열 [52, 17, 88, 31, 64, 9, 45]에서 첫 번째 분할(pivot이 제자리에 고정되는 단계)이 모두 끝난 배열은?","code":null,"viz":{"array":[52,17,88,31,64,9,45],"marks":{"0":["pivot"]}},"opts":["[52, 17, 45, 31, 64, 9, 88]","[9, 17, 31, 45, 52, 64, 88]","[9, 17, 45, 31, 52, 64, 88]","[45, 17, 9, 31, 52, 64, 88]"],"ans":2,"exp":["첫 교환 뒤 [52, 17, 45, 31, 64, 9, 88], low는 3번, high는 5번입니다.","low는 31을 지나 4번(64)에서, high는 5번(9)에서 멈추므로 64와 9를 교환 → [52, 17, 45, 31, 9, 64, 88].","low(5) > high(4)로 엇갈리므로 pivot 52와 high 자리(4번)의 9를 교환 → [9, 17, 45, 31, 52, 64, 88]."]},{"n":19,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"d = {'수학': 90, '영어': 75, '과학': 88}\nprint(d['수학'] - d['영어'] + d['과학'])","viz":null,"opts":["103","77","53","63"],"ans":0,"exp":["딕셔너리는 대괄호 안에 키를 넣어 값을 꺼냅니다.","90 - 75 + 88 순서로 계산합니다.","90 - 75 = 15이고 15 + 88 = 103입니다."]},{"n":20,"part":"ai","lv":2,"q":"모델이 너무 단순해서 훈련 데이터조차 제대로 맞히지 못했다. 이 상태를 무엇이라고 하는가?","code":null,"viz":null,"opts":["과대적합","과소적합","데이터 편향","모델 경량화"],"ans":1,"exp":["과소적합은 모델이 너무 단순해 훈련 데이터의 규칙조차 충분히 배우지 못한 상태입니다.","과대적합은 반대로 훈련 데이터에 지나치게 맞춰져 새 데이터에 약한 상태입니다.","모델을 조금 더 복잡하게 만들거나 특징을 더 넣어 해결합니다."]},{"n":21,"part":"algo","lv":2,"q":"위 인접 행렬로 나타낸 무방향 그래프에서 차수가 가장 큰 정점과 그 차수는?","code":"      A  B  C  D  E  F\n   A [ 0  1  0  1  0  0 ]\n   B [ 1  0  1  0  0  0 ]\n   C [ 0  1  0  0  1  0 ]\n   D [ 1  0  0  0  1  0 ]\n   E [ 0  0  1  1  0  1 ]\n   F [ 0  0  0  0  1  0 ]","viz":null,"opts":["정점 A — 차수 2","정점 E — 차수 3","정점 C — 차수 2","정점 F — 차수 1"],"ans":1,"exp":["차수는 그 정점의 행에 있는 1의 개수입니다.","E 행의 1은 C, D, F 세 칸이므로 차수가 3으로 가장 큽니다.","A와 C는 2, F는 1입니다."]},{"n":22,"part":"data","lv":2,"q":"알파벳을 4칸씩 뒤로 옮기는 시저 암호로 STUDY를 암호화하면?","code":null,"viz":null,"opts":["WXYHD","VWXGB","TXZHC","WXYHC"],"ans":3,"exp":["S→W, T→X, U→Y, D→H, Y→C로 4칸씩 뒤로 옮깁니다.","Y에서 4칸 뒤는 Z를 넘어 다시 A부터 세어 C가 됩니다.","따라서 WXYHC가 됩니다."]},{"n":23,"part":"py","lv":3,"q":"다음 코드의 실행 결과는?","code":"total = 0\nfor i in range(1, 10):\n    if i % 3 == 0:\n        continue\n    total += i\nprint(total)","viz":null,"opts":["45","27","18","36"],"ans":1,"exp":["1부터 9까지를 모두 더하면 45입니다.","3, 6, 9는 i % 3 == 0이 참이라 continue로 건너뜁니다.","45 - (3 + 6 + 9) = 27이 출력됩니다."]},{"n":24,"part":"algo","lv":3,"q":"같은 배열 [8, 15, 23, 37, 44, 56, 69, 78, 91, 100]에서 23을 찾을 때 거치는 mid 값의 순서는?","code":null,"viz":{"array":[8,15,23,37,44,56,69,78,91,100],"marks":{}},"opts":["44 → 23","44 → 15 → 8 → 23","37 → 15 → 23","44 → 15 → 23"],"ans":3,"exp":["1회: mid = (0+9)//2 = 4 → 44. 44 > 23이므로 high = 3.","2회: mid = (0+3)//2 = 1 → 15. 15 < 23이므로 low = 2.","3회: mid = (2+3)//2 = 2 → 23. 찾았습니다."]},{"n":25,"part":"ai","lv":2,"q":"로봇이 넘어지면 감점, 잘 걸으면 가점을 받으면서 여러 번 시도해 걷는 법을 스스로 익혔다. 이 학습 방법은?","code":null,"viz":null,"opts":["강화학습","비지도학습(군집)","지도학습(분류)","전이학습"],"ans":0,"exp":["강화학습은 행동의 결과로 받는 보상을 최대로 만들도록 시행착오로 배웁니다.","정답 레이블을 주고 배우는 것이 아니므로 지도학습이 아닙니다.","로봇 보행, 게임 AI처럼 스스로 시도하며 익히는 경우에 씁니다."]},{"n":26,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"m = [[6, 11, 4], [9, 7, 15], [8, 3, 12]]\nprint(m[1][2] - m[2][0] + m[0][1])","viz":null,"opts":["18","4","26","11"],"ans":0,"exp":["2차원 리스트는 [행][열] 순서이고 인덱스는 0부터입니다.","m[1][2]는 두 번째 행의 세 번째 값 15, m[2][0]는 세 번째 행의 첫 값 8입니다.","15 - 8 + 11 = 18입니다."]},{"n":27,"part":"data","lv":3,"q":"45KB짜리 파일을 무손실 압축했더니 9KB가 되었다. 원본에 비해 용량이 줄어든 비율은?","code":null,"viz":null,"opts":["20%","80%","36%","75%"],"ans":1,"exp":["줄어든 용량은 45 - 9 = 36KB입니다.","36 ÷ 45 = 0.8이므로 80% 줄었습니다.","압축 후 용량이 원본의 20%만 남았다는 뜻이기도 합니다."]},{"n":28,"part":"algo","lv":2,"q":"빈 큐에 6, 2, 9를 차례로 넣고(enqueue) 한 번 꺼낸(dequeue) 뒤, 5를 넣었다. 지금 큐에 들어 있는 값을 앞에서부터 쓰면?","code":null,"viz":null,"opts":["9, 2, 5","2, 9, 5","5, 2, 9","6, 2, 9"],"ans":1,"exp":["큐는 먼저 넣은 값이 먼저 나옵니다(FIFO).","enqueue 6, 2, 9 → dequeue 한 번으로 6이 나가고 [2, 9]만 남습니다.","여기에 5를 넣으면 [2, 9, 5]입니다."]},{"n":29,"part":"ai","lv":2,"q":"다음 중 비지도학습에 해당하는 것은?","code":null,"viz":null,"opts":["정답을 알려 주고 스팸 메일을 분류하기","정답 없이 비슷한 뉴스 기사를 주제별로 묶기","보상을 주며 게임 전략을 익히기","기온으로 그날 전력 사용량을 예측하기"],"ans":1,"exp":["비지도학습은 정답(레이블) 없이 데이터의 비슷한 성질을 찾아 묶는 학습입니다.","스팸 분류는 지도학습의 분류, 전력 사용량 예측은 지도학습의 회귀, 게임 전략은 강화학습입니다.","뉴스 기사 주제 묶기, 고객 세분화가 비지도학습(군집)의 예입니다."]},{"n":30,"part":"algo","lv":3,"q":"위 그래프에서 A에서 시작해 너비 우선 탐색(BFS)을 할 때, 큐에서 꺼내 방문하는 정점의 순서로 옳은 것은? (이웃은 알파벳 순서)","code":"      A  B  C  D  E  F\n   A [ 0  1  0  1  0  0 ]\n   B [ 1  0  1  0  0  0 ]\n   C [ 0  1  0  0  1  0 ]\n   D [ 1  0  0  0  1  0 ]\n   E [ 0  0  1  1  0  1 ]\n   F [ 0  0  0  0  1  0 ]","viz":null,"opts":["A → B → C → D → E → F","A → B → C → E → D → F","A → B → D → C → E → F","A → B → D → E → C → F"],"ans":2,"exp":["A를 방문하고 큐에 넣습니다. A의 이웃 B, D를 큐에 넣고 차례로 꺼냅니다.","B에서 C를, D에서 E를 큐에 넣습니다. 그다음 C, E를 꺼내고 E에서 F를 넣습니다.","가까운 정점부터 넓어지므로 A → B → D → C → E → F입니다."]},{"n":31,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"def total_of(a):\n    s = 0\n    for x in a:\n        s += x\n    return s\n\nprint(total_of([3, 6, 9]) + 2)","viz":null,"opts":["20","18","12","24"],"ans":0,"exp":["total_of는 리스트의 값을 모두 더해 돌려주는 함수입니다.","total_of([3, 6, 9]) = 18입니다.","18 + 2 = 20이 출력됩니다."]},{"n":32,"part":"data","lv":2,"q":"민지가 준호에게 공개키 암호로 비밀 메시지를 보낼 때, 암호화에 사용하는 키는?","code":null,"viz":null,"opts":["준호의 공개키","민지의 공개키","준호의 개인키","민지와 준호가 미리 나눠 가진 하나의 비밀 키"],"ans":0,"exp":["공개키 암호에서는 받는 사람의 공개키로 암호화합니다.","복호화는 그 공개키에 짝이 되는 준호의 개인키로만 할 수 있습니다.","같은 키를 나눠 쓰는 것은 대칭키 암호입니다."]},{"n":33,"part":"algo","lv":3,"q":"같은 배열 [8, 15, 23, 37, 44, 56, 69, 78, 91, 100]에서 50을 이진 탐색할 때, mid와의 비교는 모두 몇 번 하고 '없음'으로 끝나는가? (50은 배열에 없음)","code":null,"viz":{"array":[8,15,23,37,44,56,69,78,91,100],"marks":{}},"opts":["3번","2번","4번","10번"],"ans":0,"exp":["1회: mid 4(44) < 50 → low = 5. 2회: mid 7(78) > 50 → high = 6.","3회: mid 5(56) > 50 → high = 4.","low(5) > high(4)라서 더 볼 곳이 없습니다. 비교 3번 만에 '없음'으로 끝납니다."]},{"n":34,"part":"ai","lv":2,"q":"채용 AI가 과거에 남성만 뽑힌 자료로 학습해, 여성 지원자의 점수를 실제 능력과 상관없이 낮게 준다. 가장 알맞은 원인은?","code":null,"viz":null,"opts":["모델이 너무 단순해 생긴 과소적합","학습 데이터가 한쪽으로 치우친 데이터 편향","시행착오와 보상이 부족한 강화학습","평가 데이터를 사용하지 않아 정답을 몰랐기 때문"],"ans":1,"exp":["AI는 학습 데이터의 패턴을 그대로 배우므로 치우친 데이터는 그대로 재현됩니다.","이렇게 한쪽으로 치우친 데이터를 데이터 편향이라고 합니다.","여러 집단이 고르게 담긴 데이터로 학습해야 편향을 줄일 수 있습니다."]},{"n":35,"part":"py","lv":3,"q":"다음 코드의 실행 결과는?","code":"i = 1\nwhile True:\n    if i * 3 > 20:\n        break\n    print(i * 3, end=' ')\n    i += 1","viz":null,"opts":["3 6 9 12 15 18 21","3 6 9 12 15","3 6 9 12 15 18 21 24","3 6 9 12 15 18"],"ans":3,"exp":["i가 1부터 커지며 i * 3을 출력합니다.","i = 7이면 21 > 20이라 break로 반복문을 완전히 빠져나갑니다.","그래서 18에서 끝나고 21은 출력되지 않습니다."]},{"n":36,"part":"algo","lv":3,"q":"배열 [52, 17, 88, 31, 64, 9, 45]의 첫 단계가 끝나 [9, 17, 45, 31, 52, 64, 88]이 되었다. 다음에 정렬할 두 영역으로 옳은 것은?","code":null,"viz":{"array":[52,17,88,31,64,9,45],"marks":{"0":["pivot"]}},"opts":["[9, 17, 45]과 [31, 52, 64, 88]","[52, 64, 88]과 [9, 17, 45, 31]","[9, 17]과 [45, 31, 64, 88]","[9, 17, 45, 31]과 [64, 88]"],"ans":3,"exp":["pivot 52는 4번에 고정되었고, 왼쪽은 모두 52보다 작고 오른쪽은 모두 큽니다.","그래서 다음 단계는 52를 뺀 왼쪽 [9, 17, 45, 31]과 오른쪽 [64, 88]에 같은 방법을 적용합니다.","각 영역의 첫 요소가 다시 pivot이 되어 정렬이 이어집니다."]},{"n":37,"part":"data","lv":2,"q":"회원가입 비밀번호를 서버에 저장할 때, 원래 비밀번호로 되살릴 수 없도록 한 방향으로 바꾸어 저장하는 방법은?","code":null,"viz":null,"opts":["대칭키 암호화","공개키 암호화","해시","RLE 압축"],"ans":2,"exp":["해시는 값을 한 방향으로만 바꾸어 원래 값으로 되돌리기 어렵게 만듭니다.","그래서 비밀번호는 해시 값으로 저장하고, 입력한 값의 해시끼리 비교합니다.","암호화는 키가 있으면 복호화할 수 있고, RLE는 압축이라 복원이 됩니다."]},{"n":38,"part":"algo","lv":1,"q":"프린트 21쪽 퀵 정렬 규칙에서 low와 high가 움직이는 방향으로 옳은 것은?","code":null,"viz":null,"opts":["low는 pivot보다 큰 값을 찾을 때까지 오른쪽으로, high는 pivot보다 작은 값을 찾을 때까지 왼쪽으로 움직인다","low는 pivot보다 작은 값을 찾을 때까지 오른쪽으로, high는 pivot보다 큰 값을 찾을 때까지 왼쪽으로 움직인다","low와 high 모두 pivot보다 큰 값을 찾을 때까지 오른쪽으로만 움직인다","low는 왼쪽으로, high는 오른쪽으로 움직이며 서로 자리를 바꾼다"],"ans":0,"exp":["low는 작은 값은 지나가고 pivot보다 큰 값을 만나면 멈춥니다.","high는 큰 값은 지나가고 pivot보다 작은 값을 만나면 멈춥니다.","두 값이 엇갈리지 않았을 때만 서로 교환합니다."]},{"n":39,"part":"py","lv":3,"q":"다음 코드의 실행 결과는?","code":"f = open('fruit.txt', 'w')\nf.write('사과 3\\n배 5\\n')\nf.close()\n\nf = open('fruit.txt', 'r')\ntotal = 0\nfor line in f:\n    total += int(line.split()[1])\nprint(total)\nf.close()","viz":null,"opts":["35","15","8","오류가 발생한다"],"ans":2,"exp":["'w' 모드로 열어 '사과 3'과 '배 5' 두 줄을 저장했습니다.","for line in f는 한 줄씩 읽고, split()[1]은 두 번째 토막인 '3', '5'입니다.","int로 바꿔 더하면 3 + 5 = 8입니다."]},{"n":40,"part":"ai","lv":2,"q":"친구의 얼굴 사진을 동의 없이 가져다 AI 학습 데이터로 올려 모델을 만드는 행동의 문제로 가장 알맞은 것은?","code":null,"viz":null,"opts":["모델이 너무 단순해지는 과소적합","사진 용량이 커서 생기는 압축 문제","정렬되지 않은 데이터를 쓴 탐색 오류","동의 없이 얼굴 사진을 쓰는 개인정보·초상권 침해"],"ans":3,"exp":["얼굴 사진은 개인을 알아볼 수 있는 개인정보입니다.","동의 없이 수집·이용하면 개인정보와 초상권을 침해합니다.","AI 윤리에서는 목적이 좋아도 타인의 권리를 먼저 확인해야 합니다."]},{"n":41,"part":"algo","lv":3,"q":"버블 정렬로 [46, 12, 27, 5, 33, 21]을 정렬할 때, 1회전 결과가 [12, 27, 5, 33, 21, 46]이었다. 이어서 2회전을 마친 배열은?","code":null,"viz":{"array":[12,27,5,33,21,46],"marks":{}},"opts":["[12, 27, 5, 33, 21, 46]","[12, 5, 27, 21, 33, 46]","[12, 5, 27, 33, 21, 46]","[5, 12, 21, 27, 33, 46]"],"ans":1,"exp":["(12,27) 그대로, (27,5) 교환 → [12, 5, 27, 33, 21, 46]","(27,33) 그대로, (33,21) 교환 → [12, 5, 27, 21, 33, 46]","2회전이 끝나면 46과 33이 뒤쪽에 확정됩니다."]},{"n":42,"part":"data","lv":1,"q":"로봇 청소기 앱을 '지도 그리기', '청소 경로 정하기', '충전 관리' 기능으로 나누어 각각 만드는 과정과 가장 가까운 것은?","code":null,"viz":null,"opts":["추상화 — 필요한 핵심만 남기는 것","모델링 — 식이나 규칙으로 표현하는 것","압축 — 데이터의 크기를 줄이는 것","문제 분해 — 큰 문제를 작은 문제 여러 개로 나누는 것"],"ans":3,"exp":["하나의 큰 문제를 작은 문제 여러 개로 나누는 것이 문제 분해입니다.","나눈 문제를 각각 해결한 뒤 합치면 전체 앱이 완성됩니다.","추상화는 핵심만 남기는 것, 모델링은 식·규칙으로 표현하는 것이라 다릅니다."]},{"n":43,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"a = [5, 3, 8]\na.remove(8)\na.sort()\nprint(len(a), a)","viz":null,"opts":["3 [3, 5, 8]","2 [5, 3]","2 [3, 5]","[3, 5] 2"],"ans":2,"exp":["remove(8)은 값 8을 찾아 지우므로 [5, 3]이 됩니다.","sort()가 오름차순으로 정렬해 [3, 5]가 됩니다.","len(a)는 2이고 리스트가 함께 출력되어 '2 [3, 5]'입니다."]},{"n":44,"part":"ai","lv":2,"q":"지도학습에서 정답(레이블)의 역할로 가장 옳은 것은?","code":null,"viz":null,"opts":["정답 없이 데이터끼리 비슷한 것끼리 묶는다","행동의 결과로 받는 보상으로 학습한다","정답은 학습이 모두 끝난 뒤에 한 번만 확인한다","입력 데이터에 대한 정답을 함께 주고, 그 정답을 맞히도록 모델을 학습시킨다"],"ans":3,"exp":["지도학습은 입력과 정답(레이블)의 짝을 함께 주고 학습합니다.","정답 없이 묶는 것은 비지도학습, 보상으로 배우는 것은 강화학습입니다.","그래서 지도학습에서는 레이블이 붙은 데이터를 충분히 모으는 것이 중요합니다."]},{"n":45,"part":"algo","lv":1,"q":"이진 탐색을 사용할 수 있는 데이터의 조건으로 옳은 것은?","code":null,"viz":null,"opts":["크기 순으로 정렬되어 있어야 한다","값이 모두 서로 달라야 한다","데이터가 짝수 개여야 한다","값이 무작위로 섞여 있어야 한다"],"ans":0,"exp":["이진 탐색은 가운데 값과 비교해 왼쪽·오른쪽 중 한쪽만 남기는 방법입니다.","그래서 미리 크기 순으로 정렬되어 있어야 합니다.","정렬되지 않은 데이터는 순차 탐색으로 찾아야 합니다."]},{"n":46,"part":"data","lv":1,"q":"주차장 문제를 '자리 수, 차량 수, 대기 시간' 사이의 관계를 식으로 표현해 컴퓨터가 계산하게 만드는 것은?","code":null,"viz":null,"opts":["추상화","문제 분해","모델링","압축"],"ans":2,"exp":["현실의 문제를 식이나 규칙으로 표현해 컴퓨터가 처리할 수 있게 하는 것이 모델링입니다.","추상화는 핵심만 남기는 것, 문제 분해는 작은 문제로 나누는 것입니다.","모델을 세우면 조건을 바꿔 결과를 예측할 수 있습니다."]},{"n":47,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"s = 'strawberry'\nprint(s.count('r'), len(s))","viz":null,"opts":["3 10","3 11","2 10","10 3"],"ans":0,"exp":["s.count('r')은 문자열 안에 'r'이 몇 번 나오는지 셉니다.","strawberry에는 r이 3번 나옵니다.","len(s)는 글자 수이므로 10이고, '3 10'이 출력됩니다."]},{"n":48,"part":"algo","lv":2,"q":"다음 설명이 가리키는 알고리즘은? '이웃한 두 값을 비교해 큰 값을 오른쪽으로 보내는 일을 끝까지 반복한다. 1회전이 끝나면 가장 큰 값이 맨 뒤에 확정된다.'","code":null,"viz":null,"opts":["퀵 정렬","삽입 정렬","버블 정렬","이진 탐색"],"ans":2,"exp":["이웃한 두 값을 비교해 큰 값을 뒤로 보내는 것은 버블 정렬입니다.","1회전마다 가장 큰 값이 맨 뒤에 확정되어 정렬 범위가 하나씩 줄어듭니다.","퀵 정렬은 pivot을 기준으로 나누고, 삽입 정렬은 정렬된 부분에 값을 끼워 넣습니다."]},{"n":49,"part":"ai","lv":1,"q":"인간 중심의 인공지능 활용 사례로 가장 알맞은 것은?","code":null,"viz":null,"opts":["AI가 내린 진단을 의사가 확인 없이 그대로 환자에게 알리는 것","AI가 X-ray에서 의심 부위를 표시하고, 최종 진단과 책임은 의사가 맡는 것","AI가 만든 가짜 얼굴로 다른 사람 행세를 하는 것","AI가 지어낸 내용을 확인 없이 보고서에 그대로 쓰는 것"],"ans":1,"exp":["인간 중심 AI는 AI를 사람을 돕는 도구로 쓰고, 최종 판단과 책임은 사람이 맡습니다.","AI의 결과를 확인 없이 그대로 쓰거나 다른 사람을 속이는 것은 윤리 문제가 됩니다.","그래서 AI의 결과를 검토하고 책임 있게 사용하는 태도가 중요합니다."]},{"n":50,"part":"py","lv":2,"q":"다음 코드의 실행 결과는?","code":"a = [10, 20, 30, 40, 50, 60]\nprint(len(a), a[-3:])","viz":null,"opts":["6 [40, 50, 60]","6 [10, 20, 30]","3 [40, 50, 60]","[40, 50, 60] 6"],"ans":0,"exp":["len(a)는 리스트의 길이이므로 6입니다.","a[-3:]은 뒤에서 세 번째부터 끝까지라 40, 50, 60입니다.","그래서 '6 [40, 50, 60]'이 출력됩니다."]}];
+const PART = {"data": ["데이터·암호화", "b2"], "algo": ["알고리즘", "b3"], "py": ["파이썬", "b4"], "ai": ["인공지능·인간", "b5"]};
+const LET = ["A","B","C","D"];
+const KEY = "info-real-exam-vol3-50-quiz-v1";
+
+let state = {part:"all", wrongOnly:false, wrongIds:[], ans:{}};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(s && typeof s === "object"){ state.ans = s.ans || {}; }
+}catch(e){}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ans:state.ans})); }catch(e){}
+}
+function esc(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function vizHTML(v){
+  if(!v || !v.array) return "";
+  const marks = v.marks || {};
+  let boxes = "", ixs = "";
+  v.array.forEach(function(val, i){
+    const m = marks[String(i)] || [];
+    const cls = m.length ? "box m-" + m[0] : "box";
+    const badge = m.map(function(x){ return '<span class="bg ' + x + '">' + x + '</span>'; }).join("");
+    boxes += '<div class="cell"><div class="badgeRow">' + badge + '</div><div class="' + cls + '">' + val + '</div></div>';
+    ixs += '<div class="cell"><div class="ix">' + i + '</div></div>';
+  });
+  return '<div class="arrWrap"><div class="arr">' + boxes + '</div><div class="arr ixrow">' + ixs + '</div></div>';
+}
+function cardHTML(d){
+  const a = state.ans[d.n];
+  const answered = a !== undefined;
+  const p = PART[d.part];
+  let opts = "";
+  d.opts.forEach(function(o, j){
+    let cls = "opt";
+    if(answered){
+      if(j === d.ans) cls += " correct";
+      else if(j === a) cls += " wrong";
+    }
+    if(o.indexOf("\n") >= 0) cls += " codeopt";
+    opts += '<button class="' + cls + '" data-n="' + d.n + '" data-opt="' + j + '">' +
+            '<span class="ol">' + LET[j] + '</span><span class="ot">' + esc(o) + '</span></button>';
+  });
+  let body = "";
+  if(d.code){
+    const isAscii = d.code.indexOf("\n") >= 0 && /[─│]/.test(d.code);
+    body += '<pre class="' + (isAscii ? "ascii" : "code") + '">' + esc(d.code) + '</pre>';
+  }
+  body += vizHTML(d.viz);
+  let fb = "";
+  if(answered){
+    fb = (a === d.ans)
+      ? '<div class="fb ok">⭕ 정답! ' + LET[d.ans] + '번이 맞아요.</div>'
+      : '<div class="fb no">❌ 오답 — 정답은 ' + LET[d.ans] + '번이에요.</div>';
+    fb += '<details class="exp" open><summary>해설</summary><ol>' +
+          d.exp.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ol></details>';
+  }
+  return '<section class="card" data-n="' + d.n + '">' +
+         '<div class="chead"><span class="badge ' + p[1] + '">' + p[0] + '</span>' +
+         '<span class="lv l' + d.lv + '">Lv.' + d.lv + '</span>' +
+         '<span class="num">' + d.n + '번</span></div>' +
+         '<div class="q">' + esc(d.q) + '</div>' + body +
+         '<div class="opts">' + opts + '</div>' + fb + '</section>';
+}
+function stats(){
+  let done = 0, ok = 0, wrong = 0;
+  DATA.forEach(function(d){
+    const a = state.ans[d.n];
+    if(a !== undefined){
+      done++;
+      if(a === d.ans) ok++; else wrong++;
+    }
+  });
+  const pct = Math.round(done / DATA.length * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("barTxt").textContent = done + " / " + DATA.length + " (" + pct + "%)";
+  document.getElementById("scoreOk").textContent = ok;
+  document.getElementById("scoreDone").textContent = done;
+  document.getElementById("wrongOnly").classList.toggle("on", state.wrongOnly);
+  return wrong;
+}
+function render(){
+  const list = document.getElementById("list");
+  let items = DATA.filter(function(d){ return state.part === "all" || d.part === state.part; });
+  if(state.wrongOnly){
+    items = items.filter(function(d){ return state.wrongIds.indexOf(d.n) >= 0; });
+  }
+  list.innerHTML = items.length ? items.map(cardHTML).join("")
+    : '<div class="empty">' + (state.wrongOnly ? '틀린 문제가 없어요. <br>전체 문제로 돌아가 새로 풀어 보세요.' : '이 단원에 문제가 없어요.') + '</div>';
+  stats();
+}
+
+document.getElementById("partChips").addEventListener("click", function(e){
+  const b = e.target.closest(".chip"); if(!b) return;
+  state.part = b.dataset.part;
+  document.querySelectorAll("#partChips .chip").forEach(function(c){ c.classList.toggle("on", c === b); });
+  render();
+});
+
+document.getElementById("list").addEventListener("click", function(e){
+  const b = e.target.closest("button.opt"); if(!b) return;
+  const n = Number(b.dataset.n), o = Number(b.dataset.opt);
+  if(state.ans[n] !== undefined) return;
+  state.ans[n] = o;
+  save();
+  const d = DATA.find(function(x){ return x.n === n; });
+  const card = b.closest(".card");
+  if(card && d) card.outerHTML = cardHTML(d);
+  stats();
+});
+
+document.getElementById("wrongOnly").addEventListener("click", function(){
+  if(!state.wrongOnly){
+    const ids = [];
+    DATA.forEach(function(d){
+      const a = state.ans[d.n];
+      if(a !== undefined && a !== d.ans) ids.push(d.n);
+    });
+    if(ids.length === 0){ alert("아직 틀린 문제가 없어요. 먼저 문제를 풀어 보세요!"); return; }
+    state.wrongIds = ids;
+    ids.forEach(function(n){ delete state.ans[n]; });
+    state.wrongOnly = true;
+    save();
+  }else{
+    state.wrongOnly = false;
+    state.wrongIds = [];
+  }
+  render();
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+document.getElementById("reset").addEventListener("click", function(){
+  if(!confirm("푼 기록을 모두 지울까요?")) return;
+  state.ans = {}; state.wrongOnly = false; state.wrongIds = [];
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
