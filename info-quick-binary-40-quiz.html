@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>정보 · 퀵 정렬·이진 탐색 40제</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2130; --sub:#6b7488; --line:#e4e8f1;
+    --accent:#2f6df6; --accent2:#e8f0ff;
+    --ok:#12a05c; --okbg:#e9f9f0; --no:#e03131; --nobg:#fdecec;
+    --pivot:#e8590c; --low:#1c7ed6; --high:#12915a; --mid:#7048e8;
+    --p1:#2f6df6; --p2:#e8590c; --p3:#7048e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding:14px 13px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:2px 0 4px;letter-spacing:-.6px;font-weight:800}
+  .sub{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+
+  details.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:0 0 12px}
+  details.rules summary{font-size:13px;font-weight:800;color:#39415a;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .15s}
+  details.rules[open] summary::before{transform:rotate(90deg)}
+  details.rules .rbody{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+  details.rules h4{margin:12px 0 5px;font-size:12.5px;color:var(--accent);letter-spacing:-.2px}
+  details.rules h4:first-child{margin-top:0}
+  details.rules ul{margin:0;padding-left:16px}
+  details.rules li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:3px}
+
+  .panel{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    margin:0 -13px 9px; padding:8px 13px 8px; border-bottom:1px solid rgba(27,33,48,.06);
+  }
+  .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1.4px solid var(--line); background:#fff; color:#4a5170;
+    border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700;
+    font-family:inherit; line-height:1.2;
+  }
+  .chip.on{background:#39415a;border-color:#39415a;color:#fff}
+  .chip[data-part="step1"].on{background:var(--p1);border-color:var(--p1)}
+  .chip[data-part="trace"].on{background:var(--p2);border-color:var(--p2)}
+  .chip[data-part="quick"].on{background:var(--p1);border-color:var(--p1)}
+  .chip[data-part="binary"].on{background:var(--mid);border-color:var(--mid)}
+  .barWrap{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+  .bar{flex:1;height:7px;border-radius:99px;background:#e3e8f2;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f6df6,#12a05c);transition:width .25s}
+  .barTxt{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tools{display:flex;align-items:center;gap:6px}
+  .switch{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:11.5px;font-weight:800;color:#4a5170;background:#fff;border:1.4px solid var(--line);
+    border-radius:999px;padding:6px 10px;line-height:1.2;
+  }
+  .switch.on{color:#b02525;border-color:#f3c2c2;background:#fff5f5}
+  .tools .reset{font-family:inherit;font-size:11px;font-weight:700;color:var(--sub);background:none;border:0;padding:6px 2px}
+  .score{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .score b{color:var(--accent);font-size:13px}
+
+  .card{background:var(--card);border-radius:16px;padding:13px 13px 14px;margin-bottom:11px;box-shadow:0 1px 10px rgba(27,33,48,.05)}
+  .chead{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:2.5px 6px;letter-spacing:-.2px}
+  .b1{background:var(--p1)} .b2{background:var(--p2)} .b3{background:var(--p3)}
+  .lv{font-size:10.5px;font-weight:800;border-radius:6px;padding:2.5px 6px;background:#f0f2f8;color:#5a6379}
+  .lv.l1{background:#e9f9f0;color:#0b7a46} .lv.l2{background:#e8f0ff;color:#1e51c0} .lv.l3{background:#fff2e9;color:#b34700}
+  .num{margin-left:auto;font-size:11.5px;font-weight:800;color:#9aa2b5;font-variant-numeric:tabular-nums}
+  .q{font-size:15px;font-weight:700;line-height:1.6;letter-spacing:-.3px;word-break:keep-all;margin:0}
+
+  .arrWrap{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:8px 7px 5px;margin:11px 0 3px;overflow-x:auto}
+  .arr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-width:0}
+  .cell{min-width:0}
+  .badgeRow{height:15px;display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-bottom:3px}
+  .bg{font-size:9px;font-weight:800;color:#fff;border-radius:5px;padding:1px 3px;letter-spacing:-.3px;line-height:1.15}
+  .bg.pivot{background:var(--pivot)} .bg.low{background:var(--low)}
+  .bg.high{background:var(--high)} .bg.mid{background:var(--mid)}
+  .box{height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;
+    border:2px solid var(--line);font-size:clamp(11px,3.6vw,15px);font-weight:800;font-variant-numeric:tabular-nums}
+  .box.m-pivot{border-color:var(--pivot);background:#fff4ec;color:#a53f00}
+  .box.m-low{border-color:var(--low);background:#eef5fe;color:#155ea8}
+  .box.m-high{border-color:var(--high);background:#ecfaf2;color:#0b7a46}
+  .box.m-mid{border-color:var(--mid);background:#f3efff;color:#5631c4}
+  .ixrow{margin-top:3px}
+  .ix{text-align:center;font-size:9.5px;color:#9aa2b5;font-variant-numeric:tabular-nums;font-weight:700}
+
+  .opts{margin-top:10px}
+  .opt{
+    display:flex;gap:9px;width:100%;text-align:left;font-family:inherit;
+    background:#fbfcff;border:1.6px solid var(--line);border-radius:12px;
+    padding:10px 11px;margin-bottom:7px;font-size:14px;font-weight:600;color:var(--ink);
+    line-height:1.45;letter-spacing:-.2px;word-break:keep-all;
+  }
+  .opt:last-child{margin-bottom:0}
+  .opt .ol{width:20px;height:20px;flex:0 0 20px;border-radius:6px;background:#eef1f8;color:#67718a;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.correct .ol{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--no);background:var(--nobg)}
+  .opt.wrong .ol{background:var(--no);color:#fff}
+  .opt.correct .ot::after{content:"  ✓";color:var(--ok);font-weight:800}
+  .opt.wrong .ot::after{content:"  ✕";color:var(--no);font-weight:800}
+
+  .fb{font-size:13px;font-weight:800;border-radius:10px;padding:9px 11px;margin:11px 0 8px;letter-spacing:-.2px}
+  .fb.ok{background:var(--okbg);color:#0b7a46}
+  .fb.no{background:var(--nobg);color:#b02525}
+  details.exp{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:0;margin-top:0}
+  details.exp summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--accent);padding:9px 12px;display:flex;align-items:center;gap:5px}
+  details.exp summary::-webkit-details-marker{display:none}
+  details.exp summary::before{content:"▸";font-size:11px;transition:transform .15s}
+  details.exp[open] summary::before{transform:rotate(90deg)}
+  details.exp ol{margin:0;padding:0 12px 10px 30px}
+  details.exp li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:5px;letter-spacing:-.2px;word-break:keep-all}
+  details.exp li::marker{color:var(--accent);font-weight:800}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0;line-height:1.7}
+  .foot{text-align:center;font-size:11px;color:#a2a9ba;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>정보 · 퀵 정렬·이진 탐색 40제</h1>
+  <p class="sub">충북외고 1학년 정보 · 학교 프린트 퀵 정렬 규칙 20제 + 이진 탐색 20제 · 전부 새 배열</p>
+
+  <details class="rules">
+    <summary>퀵 정렬·이진 탐색 규칙 30초 점검</summary>
+    <div class="rbody">
+      <h4>퀵 정렬 · 위치 잡기</h4>
+      <ul>
+        <li>분할 영역의 <b>첫 번째 요소</b>가 pivot, <b>두 번째 요소</b>가 low, <b>마지막 요소</b>가 high</li>
+        <li>low는 오른쪽으로 가며 pivot보다 <b>큰</b> 값을, high는 왼쪽으로 가며 pivot보다 <b>작은</b> 값을 찾아 멈춤</li>
+      </ul>
+      <h4>퀵 정렬 · 교환</h4>
+      <ul>
+        <li>둘 다 멈춘 뒤 low &lt; high 이면 두 값을 교환하고 다시 이동</li>
+        <li>low ≥ high이면 pivot과 high 자리의 값을 교환 → pivot 위치 고정</li>
+        <li>pivot이 가장 작으면 피벗이 제자리라 배열이 그대로일 수 있음</li>
+        <li>2단계는 고정된 pivot의 왼쪽·오른쪽 부분 리스트에 같은 규칙을 다시 적용</li>
+      </ul>
+      <h4>이진 탐색</h4>
+      <ul>
+        <li>정렬된 배열에서 <b>mid = (low + high) // 2</b> (내림, 0번 인덱스부터)</li>
+        <li>배열[mid] = 찾는 값 → 성공 / 배열[mid] &lt; 찾는 값 → low = mid + 1 / 배열[mid] &gt; 찾는 값 → high = mid - 1</li>
+        <li>low &gt; high가 되면 값이 없는 것 → 그때 마지막으로 확인한 mid가 마지막 비교</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="panel">
+    <div class="chips" id="partChips">
+      <button class="chip on" data-part="all">전체 40</button>
+      <button class="chip" data-part="quick">퀵 정렬 20</button>
+      <button class="chip" data-part="binary">이진 탐색 20</button>
+    </div>
+    <div class="barWrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="barTxt" id="barTxt">0 / 40</span>
+    </div>
+    <div class="tools">
+      <button class="switch" id="wrongOnly">틀린 문제만 다시 풀기</button>
+      <button class="reset" id="reset">기록 지우기</button>
+      <span class="score">정답 <b id="scoreOk">0</b> / 푼 <b id="scoreDone">0</b></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">선지를 누르면 바로 채점되고 해설이 열립니다.<br>진행 상황은 이 기기에 자동 저장됩니다.</p>
+</div>
+
+<script>
+const DATA = [{"n":1,"part":"quick","lv":2,"q":"[6, 3, 8, 1, 5, 9]의 첫 단계(첫 번째 분할)가 끝난 결과는?","viz":{"array":[6,3,8,1,5,9],"marks":{"0":["pivot"],"1":["low"],"5":["high"]}},"opts":["[1, 3, 8, 6, 5, 9]","[6, 3, 5, 1, 8, 9]","[1, 3, 5, 6, 8, 9]","[9, 3, 8, 1, 5, 6]"],"ans":2,"exp":["분할 영역은 인덱스 0~5이고, 피벗은 6(인덱스 0), low는 인덱스 1의 3, high는 인덱스 5의 9에서 출발합니다.","low는 6보다 큰 8(인덱스 2)에서 멈췄고, high는 6보다 작은 5(인덱스 4)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [6, 3, 5, 1, 8, 9]","low는 6보다 큰 8(인덱스 4)에서 멈췄고, high는 6보다 작은 1(인덱스 3)에서 멈췄습니다.","low(4) ≥ high(3)로 엇갈렸으므로 피벗 6과 high 자리의 1을 교환 → [1, 3, 5, 6, 8, 9], 피벗은 인덱스 3에 고정됩니다."]},{"n":2,"part":"quick","lv":3,"q":"[7, 4, 9, 2, 6, 1, 8]에서 첫 단계 분할을 진행할 때, 첫 번째 교환(low↔high)이 일어난 직후의 배열은?","viz":{"array":[7,4,9,2,6,1,8],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["[7, 4, 9, 2, 6, 1, 8]","[1, 4, 9, 2, 6, 7, 8]","[7, 1, 9, 2, 6, 4, 8]","[7, 4, 1, 2, 6, 9, 8]"],"ans":3,"exp":["첫 단계 분할을 처음부터 따라갑니다. 피벗은 7(인덱스 0)입니다.","low는 7보다 큰 9(인덱스 2)에서 멈췄고, high는 7보다 작은 1(인덱스 5)에서 멈췄습니다.","이때 low < high이므로 두 값을 교환 → [7, 4, 1, 2, 6, 9, 8]","아직 첫 교환만 한 상태라 피벗은 아직 자리를 찾지 못했습니다. 이후 탐색이 더 진행됩니다."]},{"n":3,"part":"quick","lv":2,"q":"[5, 8, 2, 7, 3, 6]의 첫 단계(첫 번째 분할)가 끝난 결과는?","viz":{"array":[5,8,2,7,3,6],"marks":{"0":["pivot"],"1":["low"],"5":["high"]}},"opts":["[2, 3, 5, 6, 7, 8]","[2, 3, 5, 7, 8, 6]","[6, 8, 2, 7, 3, 5]","[5, 3, 2, 7, 8, 6]"],"ans":1,"exp":["분할 영역은 인덱스 0~5이고, 피벗은 5(인덱스 0), low는 인덱스 1의 8, high는 인덱스 5의 6에서 출발합니다.","low는 5보다 큰 8(인덱스 1)에서 멈췄고, high는 5보다 작은 3(인덱스 4)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [5, 3, 2, 7, 8, 6]","low는 5보다 큰 7(인덱스 3)에서 멈췄고, high는 5보다 작은 2(인덱스 2)에서 멈췄습니다.","low(3) ≥ high(2)로 엇갈렸으므로 피벗 5와 high 자리의 2를 교환 → [2, 3, 5, 7, 8, 6], 피벗은 인덱스 2에 고정됩니다."]},{"n":4,"part":"quick","lv":3,"q":"[9, 1, 6, 3, 8, 2, 7]의 첫 단계 분할이 끝났을 때, 피벗 9가 고정되는 인덱스는? (0부터 시작)","viz":{"array":[9,1,6,3,8,2,7],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["8","5","6","7"],"ans":2,"exp":["분할 영역은 인덱스 0~6이고, 피벗은 9(인덱스 0), low는 인덱스 1의 1, high는 인덱스 6의 7에서 출발합니다.","low는 9보다 큰 값을 찾지 못해 인덱스 7(끝)까지 이동했고, high는 9보다 작은 7(인덱스 6)에서 멈췄습니다.","low(7) ≥ high(6)로 엇갈렸으므로 피벗 9와 high 자리의 7을 교환 → [7, 1, 6, 3, 8, 2, 9], 피벗은 인덱스 6에 고정됩니다."]},{"n":5,"part":"quick","lv":3,"q":"[4, 7, 1, 9, 5, 2]의 첫 단계 분할에서 low와 high 사이의 값 교환(피벗과의 교환 제외)은 모두 몇 번 일어나는가?","viz":{"array":[4,7,1,9,5,2],"marks":{"0":["pivot"],"1":["low"],"5":["high"]}},"opts":["3","1","2","0"],"ans":1,"exp":["분할 영역은 인덱스 0~5이고, 피벗은 4(인덱스 0), low는 인덱스 1의 7, high는 인덱스 5의 2에서 출발합니다.","low는 4보다 큰 7(인덱스 1)에서 멈췄고, high는 4보다 작은 2(인덱스 5)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [4, 2, 1, 9, 5, 7]","low는 4보다 큰 9(인덱스 3)에서 멈췄고, high는 4보다 작은 1(인덱스 2)에서 멈췄습니다.","low(3) ≥ high(2)로 엇갈렸으므로 피벗 4와 high 자리의 1을 교환 → [1, 2, 4, 9, 5, 7], 피벗은 인덱스 2에 고정됩니다.","피벗과의 교환은 세지 않습니다. low↔high 교환은 모두 1번입니다."]},{"n":6,"part":"quick","lv":3,"q":"[8, 2, 6, 4, 9, 1, 7, 5]의 첫 단계(첫 번째 분할)가 끝난 결과는?","viz":{"array":[8,2,6,4,9,1,7,5],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["[8, 2, 6, 4, 5, 1, 7, 9]","[5, 2, 6, 4, 9, 1, 7, 8]","[7, 2, 6, 4, 5, 1, 8, 9]","[1, 2, 4, 5, 6, 7, 8, 9]"],"ans":2,"exp":["분할 영역은 인덱스 0~7이고, 피벗은 8(인덱스 0), low는 인덱스 1의 2, high는 인덱스 7의 5에서 출발합니다.","low는 8보다 큰 9(인덱스 4)에서 멈췄고, high는 8보다 작은 5(인덱스 7)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [8, 2, 6, 4, 5, 1, 7, 9]","low는 8보다 큰 9(인덱스 7)에서 멈췄고, high는 8보다 작은 7(인덱스 6)에서 멈췄습니다.","low(7) ≥ high(6)로 엇갈렸으므로 피벗 8과 high 자리의 7을 교환 → [7, 2, 6, 4, 5, 1, 8, 9], 피벗은 인덱스 6에 고정됩니다."]},{"n":7,"part":"quick","lv":3,"q":"[3, 6, 9, 1, 4, 8, 5]에서 첫 단계 분할을 진행할 때, 첫 번째 교환(low↔high)이 일어난 직후의 배열은?","viz":{"array":[3,6,9,1,4,8,5],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["[3, 6, 9, 1, 4, 8, 5]","[1, 3, 9, 6, 4, 8, 5]","[1, 6, 9, 3, 4, 8, 5]","[3, 1, 9, 6, 4, 8, 5]"],"ans":3,"exp":["첫 단계 분할을 처음부터 따라갑니다. 피벗은 3(인덱스 0)입니다.","low는 3보다 큰 6(인덱스 1)에서 멈췄고, high는 3보다 작은 1(인덱스 3)에서 멈췄습니다.","이때 low < high이므로 두 값을 교환 → [3, 1, 9, 6, 4, 8, 5]","아직 첫 교환만 한 상태라 피벗은 아직 자리를 찾지 못했습니다. 이후 탐색이 더 진행됩니다."]},{"n":8,"part":"quick","lv":3,"q":"[7, 8, 9, 5, 4, 1]의 첫 단계 분할 결과는 [5, 1, 4, 7, 9, 8]입니다. 이어서 고정된 피벗 7의 왼쪽 부분 리스트 [5, 1, 4]를 같은 규칙으로 한 번 더 분할했을 때, 전체 배열의 상태는?","viz":{"array":[5,1,4,7,9,8],"marks":{"0":["pivot"],"1":["low"],"2":["high"]}},"opts":["[1, 4, 5, 7, 9, 8]","[4, 1, 5, 7, 9, 8]","[1, 4, 5, 7, 8, 9]","[5, 1, 4, 7, 9, 8]"],"ans":1,"exp":["먼저 1단계 분할 결과가 [5, 1, 4, 7, 9, 8]이고, 피벗 7이 인덱스 3에 고정되어 있습니다.","이제 왼쪽 부분 리스트 [5, 1, 4]를 같은 규칙으로 분할합니다. 피벗 5, low는 인덱스 1의 1, high는 마지막 4에서 출발합니다.","왼쪽 부분 리스트의 분할 결과는 [4, 1, 5]이고, 그 피벗 5가 인덱스 2에 고정됩니다.","고정된 7과 오른쪽 부분은 그대로 두므로 전체 배열은 [4, 1, 5, 7, 9, 8]입니다."]},{"n":9,"part":"quick","lv":3,"q":"[2, 8, 5, 9, 4, 7, 1]의 첫 단계(첫 번째 분할)가 끝난 결과는?","viz":{"array":[2,8,5,9,4,7,1],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["[1, 2, 4, 5, 7, 8, 9]","[2, 1, 5, 9, 4, 7, 8]","[1, 2, 5, 9, 4, 7, 8]","[1, 8, 5, 9, 4, 7, 2]"],"ans":2,"exp":["분할 영역은 인덱스 0~6이고, 피벗은 2(인덱스 0), low는 인덱스 1의 8, high는 인덱스 6의 1에서 출발합니다.","low는 2보다 큰 8(인덱스 1)에서 멈췄고, high는 2보다 작은 1(인덱스 6)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [2, 1, 5, 9, 4, 7, 8]","low는 2보다 큰 5(인덱스 2)에서 멈췄고, high는 2보다 작은 1(인덱스 1)에서 멈췄습니다.","low(2) ≥ high(1)로 엇갈렸으므로 피벗 2와 high 자리의 1을 교환 → [1, 2, 5, 9, 4, 7, 8], 피벗은 인덱스 1에 고정됩니다."]},{"n":10,"part":"quick","lv":3,"q":"[7, 1, 5, 8, 3, 9, 4, 6]의 첫 단계 분할에서, 피벗 7과 마지막에 교환되는 high 자리의 값은?","viz":{"array":[7,1,5,8,3,9,4,6],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["9","7","8","4"],"ans":3,"exp":["분할 영역은 인덱스 0~7이고, 피벗은 7(인덱스 0), low는 인덱스 1의 1, high는 인덱스 7의 6에서 출발합니다.","low는 7보다 큰 8(인덱스 3)에서 멈췄고, high는 7보다 작은 6(인덱스 7)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [7, 1, 5, 6, 3, 9, 4, 8]","low는 7보다 큰 9(인덱스 5)에서 멈췄고, high는 7보다 작은 4(인덱스 6)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [7, 1, 5, 6, 3, 4, 9, 8]","low는 7보다 큰 9(인덱스 6)에서 멈췄고, high는 7보다 작은 4(인덱스 5)에서 멈췄습니다.","low(6) ≥ high(5)로 엇갈렸으므로 피벗 7과 high 자리의 4를 교환 → [4, 1, 5, 6, 3, 7, 9, 8], 피벗은 인덱스 5에 고정됩니다."]},{"n":11,"part":"quick","lv":3,"q":"[5, 9, 4, 8, 2, 7]의 첫 단계 분할에서 low와 high 사이의 값 교환(피벗과의 교환 제외)은 모두 몇 번 일어나는가?","viz":{"array":[5,9,4,8,2,7],"marks":{"0":["pivot"],"1":["low"],"5":["high"]}},"opts":["0","1","2","3"],"ans":1,"exp":["분할 영역은 인덱스 0~5이고, 피벗은 5(인덱스 0), low는 인덱스 1의 9, high는 인덱스 5의 7에서 출발합니다.","low는 5보다 큰 9(인덱스 1)에서 멈췄고, high는 5보다 작은 2(인덱스 4)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [5, 2, 4, 8, 9, 7]","low는 5보다 큰 8(인덱스 3)에서 멈췄고, high는 5보다 작은 4(인덱스 2)에서 멈췄습니다.","low(3) ≥ high(2)로 엇갈렸으므로 피벗 5와 high 자리의 4를 교환 → [4, 2, 5, 8, 9, 7], 피벗은 인덱스 2에 고정됩니다.","피벗과의 교환은 세지 않습니다. low↔high 교환은 모두 1번입니다."]},{"n":12,"part":"quick","lv":3,"q":"[8, 5, 9, 2, 7, 1, 6]에서 첫 단계 분할을 진행할 때, 첫 번째 교환(low↔high)이 일어난 직후의 배열은?","viz":{"array":[8,5,9,2,7,1,6],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["[8, 6, 9, 2, 7, 1, 5]","[8, 5, 9, 2, 7, 1, 6]","[6, 5, 9, 2, 7, 1, 8]","[8, 5, 6, 2, 7, 1, 9]"],"ans":3,"exp":["첫 단계 분할을 처음부터 따라갑니다. 피벗은 8(인덱스 0)입니다.","low는 8보다 큰 9(인덱스 2)에서 멈췄고, high는 8보다 작은 6(인덱스 6)에서 멈췄습니다.","이때 low < high이므로 두 값을 교환 → [8, 5, 6, 2, 7, 1, 9]","아직 첫 교환만 한 상태라 피벗은 아직 자리를 찾지 못했습니다. 이후 탐색이 더 진행됩니다."]},{"n":13,"part":"quick","lv":3,"q":"[9, 3, 7, 1, 6, 8, 5, 2]의 첫 단계 분할이 끝났을 때, 피벗 9가 고정되는 인덱스는? (0부터 시작)","viz":{"array":[9,3,7,1,6,8,5,2],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["9","6","7","8"],"ans":2,"exp":["분할 영역은 인덱스 0~7이고, 피벗은 9(인덱스 0), low는 인덱스 1의 3, high는 인덱스 7의 2에서 출발합니다.","low는 9보다 큰 값을 찾지 못해 인덱스 8(끝)까지 이동했고, high는 9보다 작은 2(인덱스 7)에서 멈췄습니다.","low(8) ≥ high(7)로 엇갈렸으므로 피벗 9와 high 자리의 2를 교환 → [2, 3, 7, 1, 6, 8, 5, 9], 피벗은 인덱스 7에 고정됩니다."]},{"n":14,"part":"quick","lv":2,"q":"[4, 9, 6, 2, 8, 5]의 첫 단계(첫 번째 분할)가 끝난 결과는?","viz":{"array":[4,9,6,2,8,5],"marks":{"0":["pivot"],"1":["low"],"5":["high"]}},"opts":["[2, 4, 5, 6, 8, 9]","[5, 9, 6, 2, 8, 4]","[2, 4, 6, 9, 8, 5]","[4, 2, 6, 9, 8, 5]"],"ans":2,"exp":["분할 영역은 인덱스 0~5이고, 피벗은 4(인덱스 0), low는 인덱스 1의 9, high는 인덱스 5의 5에서 출발합니다.","low는 4보다 큰 9(인덱스 1)에서 멈췄고, high는 4보다 작은 2(인덱스 3)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [4, 2, 6, 9, 8, 5]","low는 4보다 큰 6(인덱스 2)에서 멈췄고, high는 4보다 작은 2(인덱스 1)에서 멈췄습니다.","low(2) ≥ high(1)로 엇갈렸으므로 피벗 4와 high 자리의 2를 교환 → [2, 4, 6, 9, 8, 5], 피벗은 인덱스 1에 고정됩니다."]},{"n":15,"part":"quick","lv":3,"q":"[7, 2, 8, 5, 9, 3, 6, 1]의 첫 단계 분할에서 low와 high 사이의 값 교환(피벗과의 교환 제외)은 모두 몇 번 일어나는가?","viz":{"array":[7,2,8,5,9,3,6,1],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["3","0","4","2"],"ans":3,"exp":["분할 영역은 인덱스 0~7이고, 피벗은 7(인덱스 0), low는 인덱스 1의 2, high는 인덱스 7의 1에서 출발합니다.","low는 7보다 큰 8(인덱스 2)에서 멈췄고, high는 7보다 작은 1(인덱스 7)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [7, 2, 1, 5, 9, 3, 6, 8]","low는 7보다 큰 9(인덱스 4)에서 멈췄고, high는 7보다 작은 6(인덱스 6)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [7, 2, 1, 5, 6, 3, 9, 8]","low는 7보다 큰 9(인덱스 6)에서 멈췄고, high는 7보다 작은 3(인덱스 5)에서 멈췄습니다.","low(6) ≥ high(5)로 엇갈렸으므로 피벗 7과 high 자리의 3을 교환 → [3, 2, 1, 5, 6, 7, 9, 8], 피벗은 인덱스 5에 고정됩니다.","피벗과의 교환은 세지 않습니다. low↔high 교환은 모두 2번입니다."]},{"n":16,"part":"quick","lv":3,"q":"[6, 1, 8, 4, 9, 2, 7]의 첫 단계 분할에서, 피벗 6과 마지막에 교환되는 high 자리의 값은?","viz":{"array":[6,1,8,4,9,2,7],"marks":{"0":["pivot"],"1":["low"],"6":["high"]}},"opts":["4","9","8","7"],"ans":0,"exp":["분할 영역은 인덱스 0~6이고, 피벗은 6(인덱스 0), low는 인덱스 1의 1, high는 인덱스 6의 7에서 출발합니다.","low는 6보다 큰 8(인덱스 2)에서 멈췄고, high는 6보다 작은 2(인덱스 5)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [6, 1, 2, 4, 9, 8, 7]","low는 6보다 큰 9(인덱스 4)에서 멈췄고, high는 6보다 작은 4(인덱스 3)에서 멈췄습니다.","low(4) ≥ high(3)로 엇갈렸으므로 피벗 6과 high 자리의 4를 교환 → [4, 1, 2, 6, 9, 8, 7], 피벗은 인덱스 3에 고정됩니다."]},{"n":17,"part":"quick","lv":3,"q":"[7, 2, 8, 5, 9, 3, 6, 4]의 첫 단계 분할 결과는 [3, 2, 4, 5, 6, 7, 9, 8]입니다. 이어서 고정된 피벗 7의 왼쪽 부분 리스트 [3, 2, 4, 5, 6]을 같은 규칙으로 한 번 더 분할했을 때, 전체 배열의 상태는?","viz":{"array":[3,2,4,5,6,7,9,8],"marks":{"0":["pivot"],"1":["low"],"4":["high"]}},"opts":["[2, 3, 4, 5, 6, 7, 9, 8]","[6, 5, 4, 3, 2, 7, 9, 8]","[3, 2, 4, 5, 6, 7, 9, 8]","[2, 3, 4, 5, 6, 7, 8, 9]"],"ans":0,"exp":["먼저 1단계 분할 결과가 [3, 2, 4, 5, 6, 7, 9, 8]이고, 피벗 7이 인덱스 5에 고정되어 있습니다.","이제 왼쪽 부분 리스트 [3, 2, 4, 5, 6]을 같은 규칙으로 분할합니다. 피벗 3, low는 인덱스 1의 2, high는 마지막 6에서 출발합니다.","왼쪽 부분 리스트의 분할 결과는 [2, 3, 4, 5, 6]이고, 그 피벗 3이 인덱스 4에 고정됩니다.","고정된 7과 오른쪽 부분은 그대로 두므로 전체 배열은 [2, 3, 4, 5, 6, 7, 9, 8]입니다."]},{"n":18,"part":"quick","lv":3,"q":"[8, 4, 1, 7, 3, 9, 5, 6]의 첫 단계(첫 번째 분할)가 끝난 결과는?","viz":{"array":[8,4,1,7,3,9,5,6],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["[6, 4, 1, 7, 3, 9, 5, 8]","[5, 4, 1, 7, 3, 6, 8, 9]","[1, 3, 4, 5, 6, 7, 8, 9]","[8, 4, 1, 7, 3, 6, 5, 9]"],"ans":1,"exp":["분할 영역은 인덱스 0~7이고, 피벗은 8(인덱스 0), low는 인덱스 1의 4, high는 인덱스 7의 6에서 출발합니다.","low는 8보다 큰 9(인덱스 5)에서 멈췄고, high는 8보다 작은 6(인덱스 7)에서 멈췄습니다.","low < high이므로 두 값을 교환 → [8, 4, 1, 7, 3, 6, 5, 9]","low는 8보다 큰 9(인덱스 7)에서 멈췄고, high는 8보다 작은 5(인덱스 6)에서 멈췄습니다.","low(7) ≥ high(6)로 엇갈렸으므로 피벗 8과 high 자리의 5를 교환 → [5, 4, 1, 7, 3, 6, 8, 9], 피벗은 인덱스 6에 고정됩니다."]},{"n":19,"part":"quick","lv":3,"q":"[5, 3, 9, 6, 2, 8, 4, 7]에서 첫 단계 분할을 진행할 때, 첫 번째 교환(low↔high)이 일어난 직후의 배열은?","viz":{"array":[5,3,9,6,2,8,4,7],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["[5, 4, 9, 6, 2, 8, 3, 7]","[5, 3, 4, 6, 2, 8, 9, 7]","[4, 3, 9, 6, 2, 8, 5, 7]","[5, 3, 9, 6, 2, 8, 4, 7]"],"ans":1,"exp":["첫 단계 분할을 처음부터 따라갑니다. 피벗은 5(인덱스 0)입니다.","low는 5보다 큰 9(인덱스 2)에서 멈췄고, high는 5보다 작은 4(인덱스 6)에서 멈췄습니다.","이때 low < high이므로 두 값을 교환 → [5, 3, 4, 6, 2, 8, 9, 7]","아직 첫 교환만 한 상태라 피벗은 아직 자리를 찾지 못했습니다. 이후 탐색이 더 진행됩니다."]},{"n":20,"part":"quick","lv":3,"q":"[9, 7, 2, 8, 5, 1, 6, 3]의 첫 단계 분할이 끝났을 때, 피벗 9가 고정되는 인덱스는? (0부터 시작)","viz":{"array":[9,7,2,8,5,1,6,3],"marks":{"0":["pivot"],"1":["low"],"7":["high"]}},"opts":["9","8","6","7"],"ans":3,"exp":["분할 영역은 인덱스 0~7이고, 피벗은 9(인덱스 0), low는 인덱스 1의 7, high는 인덱스 7의 3에서 출발합니다.","low는 9보다 큰 값을 찾지 못해 인덱스 8(끝)까지 이동했고, high는 9보다 작은 3(인덱스 7)에서 멈췄습니다.","low(8) ≥ high(7)로 엇갈렸으므로 피벗 9와 high 자리의 3을 교환 → [3, 7, 2, 8, 5, 1, 6, 9], 피벗은 인덱스 7에 고정됩니다."]},{"n":21,"part":"binary","lv":2,"q":"오름차순 배열 [3, 7, 11, 18, 24, 30, 35, 41]에서 24를 이진 탐색으로 찾을 때, 확인하는 mid 값의 순서는? (0번 인덱스부터, mid = (low + high) // 2)","viz":{"array":[3,7,11,18,24,30,35,41],"marks":{"0":["low"],"7":["high"]}},"opts":["3 → 5 → 4","3 → 5","0 → 1 → 2","4 → 6 → 5"],"ans":0,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 18. 18 < 24이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 30. 30 > 24이므로 왼쪽으로: high = 4.","3번째 비교: mid = 4, 값 24. 24와 같아 탐색을 끝냅니다.","3번째 비교에서 찾습니다."],"tgt":24},{"n":22,"part":"binary","lv":2,"q":"오름차순 배열 [2, 5, 9, 14, 20, 27, 33]에서 33을 이진 탐색할 때, 값과 비교하는 횟수는 모두 몇 번인가? (찾으면 바로 끝)","viz":{"array":[2,5,9,14,20,27,33],"marks":{"0":["low"],"6":["high"]}},"opts":["4","3","2","5"],"ans":1,"exp":["low = 0, high = 6에서 시작합니다.","1번째 비교: mid = 3, 값 14. 14 < 33이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 27. 27 < 33이므로 오른쪽으로: low = 6.","3번째 비교: mid = 6, 값 33. 33과 같아 탐색을 끝냅니다.","비교는 모두 3번입니다."],"tgt":33},{"n":23,"part":"binary","lv":3,"q":"오름차순 배열 [4, 8, 12, 16, 21, 26, 31, 37, 42]에서 12를 이진 탐색으로 찾을 때, 몇 번째 비교에서 찾는가?","viz":{"array":[4,8,12,16,21,26,31,37,42],"marks":{"0":["low"],"8":["high"]}},"opts":["5","4","2","3"],"ans":3,"exp":["low = 0, high = 8에서 시작합니다.","1번째 비교: mid = 4, 값 21. 21 > 12이므로 왼쪽으로: high = 3.","2번째 비교: mid = 1, 값 8. 8 < 12이므로 오른쪽으로: low = 2.","3번째 비교: mid = 2, 값 12. 12와 같아 탐색을 끝냅니다.","3번째 비교에서 찾습니다."],"tgt":12},{"n":24,"part":"binary","lv":3,"q":"오름차순 배열 [1, 6, 10, 15, 19, 25, 28, 34]에 17이 없습니다. 이진 탐색에서 low > high가 되어 끝날 때, 마지막으로 확인한 mid 값은?","viz":{"array":[1,6,10,15,19,25,28,34],"marks":{"0":["low"],"7":["high"]}},"opts":["3","4","6","5"],"ans":1,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 15. 15 < 17이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 25. 25 > 17이므로 왼쪽으로: high = 4.","3번째 비교: mid = 4, 값 19. 19 > 17이므로 왼쪽으로: high = 3.","마지막으로 확인한 mid는 4이고, 그 뒤 low(4) > high(3)가 되어 찾지 못하고 끝납니다."],"tgt":17},{"n":25,"part":"binary","lv":3,"q":"오름차순 배열 [5, 9, 13, 18, 22, 29, 36, 40, 47]에서 29를 이진 탐색합니다. 첫 번째 비교(mid = 4, 값 22) 뒤의 low와 high는?","viz":{"array":[5,9,13,18,22,29,36,40,47],"marks":{"0":["low"],"8":["high"]}},"opts":["low = 0, high = 4","low = 5, high = 8","low = 4, high = 8","low = 0, high = 3"],"ans":1,"exp":["low = 0, high = 8이므로 첫 mid = (0 + 8) // 2 = 4입니다.","인덱스 4의 값은 22입니다.","22 < 29이므로 찾는 값은 오른쪽에 있습니다. low = mid + 1 = 5, high는 8 그대로입니다.","따라서 첫 비교 뒤에는 low = 5, high = 8입니다."],"tgt":29},{"n":26,"part":"binary","lv":2,"q":"오름차순 배열 [6, 12, 19, 23, 31, 38, 44]에서 6을 이진 탐색으로 찾을 때, 확인하는 mid 값의 순서는? (0번 인덱스부터, mid = (low + high) // 2)","viz":{"array":[6,12,19,23,31,38,44],"marks":{"0":["low"],"6":["high"]}},"opts":["4 → 2 → 1","0 → 1 → 2","3 → 1","3 → 1 → 0"],"ans":3,"exp":["low = 0, high = 6에서 시작합니다.","1번째 비교: mid = 3, 값 23. 23 > 6이므로 왼쪽으로: high = 2.","2번째 비교: mid = 1, 값 12. 12 > 6이므로 왼쪽으로: high = 0.","3번째 비교: mid = 0, 값 6. 6과 같아 탐색을 끝냅니다.","3번째 비교에서 찾습니다."],"tgt":6},{"n":27,"part":"binary","lv":2,"q":"오름차순 배열 [10, 14, 21, 27, 32, 39, 45, 50]에서 45를 이진 탐색할 때, 값과 비교하는 횟수는 모두 몇 번인가? (찾으면 바로 끝)","viz":{"array":[10,14,21,27,32,39,45,50],"marks":{"0":["low"],"7":["high"]}},"opts":["3","4","2","5"],"ans":0,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 27. 27 < 45이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 39. 39 < 45이므로 오른쪽으로: low = 6.","3번째 비교: mid = 6, 값 45. 45와 같아 탐색을 끝냅니다.","비교는 모두 3번입니다."],"tgt":45},{"n":28,"part":"binary","lv":3,"q":"오름차순 배열 [3, 8, 15, 22, 26, 33, 41, 48, 55]에서 26을 이진 탐색으로 찾을 때, 몇 번째 비교에서 찾는가?","viz":{"array":[3,8,15,22,26,33,41,48,55],"marks":{"0":["low"],"8":["high"]}},"opts":["1","2","3","4"],"ans":0,"exp":["low = 0, high = 8에서 시작합니다.","1번째 비교: mid = 4, 값 26. 26과 같아 탐색을 끝냅니다.","1번째 비교에서 찾습니다."],"tgt":26},{"n":29,"part":"binary","lv":3,"q":"오름차순 배열 [7, 13, 20, 24, 30, 37, 43]에 35가 없습니다. 이진 탐색에서 low > high가 되어 끝날 때, 마지막으로 확인한 mid 값은?","viz":{"array":[7,13,20,24,30,37,43],"marks":{"0":["low"],"6":["high"]}},"opts":["3","5","6","4"],"ans":3,"exp":["low = 0, high = 6에서 시작합니다.","1번째 비교: mid = 3, 값 24. 24 < 35이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 37. 37 > 35이므로 왼쪽으로: high = 4.","3번째 비교: mid = 4, 값 30. 30 < 35이므로 오른쪽으로: low = 5.","마지막으로 확인한 mid는 4이고, 그 뒤 low(5) > high(4)가 되어 찾지 못하고 끝납니다."],"tgt":35},{"n":30,"part":"binary","lv":3,"q":"오름차순 배열 [2, 9, 16, 23, 29, 35, 40, 46]에서 40을 이진 탐색합니다. 첫 번째 비교(mid = 3, 값 23) 뒤의 low와 high는?","viz":{"array":[2,9,16,23,29,35,40,46],"marks":{"0":["low"],"7":["high"]}},"opts":["low = 3, high = 7","low = 4, high = 7","low = 0, high = 3","low = 0, high = 2"],"ans":1,"exp":["low = 0, high = 7이므로 첫 mid = (0 + 7) // 2 = 3입니다.","인덱스 3의 값은 23입니다.","23 < 40이므로 찾는 값은 오른쪽에 있습니다. low = mid + 1 = 4, high는 7 그대로입니다.","따라서 첫 비교 뒤에는 low = 4, high = 7입니다."],"tgt":40},{"n":31,"part":"binary","lv":2,"q":"오름차순 배열 [4, 11, 17, 25, 31, 38, 44, 49, 53]에서 4를 이진 탐색으로 찾을 때, 확인하는 mid 값의 순서는? (0번 인덱스부터, mid = (low + high) // 2)","viz":{"array":[4,11,17,25,31,38,44,49,53],"marks":{"0":["low"],"8":["high"]}},"opts":["4 → 1","4 → 2 → 1 → 0","0 → 1 → 2","4 → 1 → 0"],"ans":3,"exp":["low = 0, high = 8에서 시작합니다.","1번째 비교: mid = 4, 값 31. 31 > 4이므로 왼쪽으로: high = 3.","2번째 비교: mid = 1, 값 11. 11 > 4이므로 왼쪽으로: high = 0.","3번째 비교: mid = 0, 값 4. 4와 같아 탐색을 끝냅니다.","3번째 비교에서 찾습니다."],"tgt":4},{"n":32,"part":"binary","lv":2,"q":"오름차순 배열 [5, 12, 18, 26, 33, 39, 46]에서 39를 이진 탐색할 때, 값과 비교하는 횟수는 모두 몇 번인가? (찾으면 바로 끝)","viz":{"array":[5,12,18,26,33,39,46],"marks":{"0":["low"],"6":["high"]}},"opts":["2","4","3","1"],"ans":0,"exp":["low = 0, high = 6에서 시작합니다.","1번째 비교: mid = 3, 값 26. 26 < 39이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 39. 39와 같아 탐색을 끝냅니다.","비교는 모두 2번입니다."],"tgt":39},{"n":33,"part":"binary","lv":3,"q":"오름차순 배열 [8, 14, 19, 27, 34, 41, 47, 52]에서 47을 이진 탐색으로 찾을 때, 몇 번째 비교에서 찾는가?","viz":{"array":[8,14,19,27,34,41,47,52],"marks":{"0":["low"],"7":["high"]}},"opts":["5","4","3","2"],"ans":2,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 27. 27 < 47이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 41. 41 < 47이므로 오른쪽으로: low = 6.","3번째 비교: mid = 6, 값 47. 47과 같아 탐색을 끝냅니다.","3번째 비교에서 찾습니다."],"tgt":47},{"n":34,"part":"binary","lv":3,"q":"오름차순 배열 [1, 7, 12, 18, 25, 31, 36, 43]에 20이 없습니다. 이진 탐색에서 low > high가 되어 끝날 때, 마지막으로 확인한 mid 값은?","viz":{"array":[1,7,12,18,25,31,36,43],"marks":{"0":["low"],"7":["high"]}},"opts":["5","6","4","3"],"ans":2,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 18. 18 < 20이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 31. 31 > 20이므로 왼쪽으로: high = 4.","3번째 비교: mid = 4, 값 25. 25 > 20이므로 왼쪽으로: high = 3.","마지막으로 확인한 mid는 4이고, 그 뒤 low(4) > high(3)가 되어 찾지 못하고 끝납니다."],"tgt":20},{"n":35,"part":"binary","lv":3,"q":"오름차순 배열 [6, 15, 21, 28, 34, 40, 49]에서 15를 이진 탐색합니다. 첫 번째 비교(mid = 3, 값 28) 뒤의 low와 high는?","viz":{"array":[6,15,21,28,34,40,49],"marks":{"0":["low"],"6":["high"]}},"opts":["low = 3, high = 6","low = 0, high = 3","low = 0, high = 2","low = 4, high = 6"],"ans":2,"exp":["low = 0, high = 6이므로 첫 mid = (0 + 6) // 2 = 3입니다.","인덱스 3의 값은 28입니다.","28 > 15이므로 찾는 값은 왼쪽에 있습니다. high = mid - 1 = 2, low는 0 그대로입니다.","따라서 첫 비교 뒤에는 low = 0, high = 2입니다."],"tgt":15},{"n":36,"part":"binary","lv":2,"q":"오름차순 배열 [3, 10, 16, 22, 29, 35, 42, 48]에서 35를 이진 탐색으로 찾을 때, 확인하는 mid 값의 순서는? (0번 인덱스부터, mid = (low + high) // 2)","viz":{"array":[3,10,16,22,29,35,42,48],"marks":{"0":["low"],"7":["high"]}},"opts":["4 → 6 → 5","3 → 5 → 0","3 → 5","0 → 1"],"ans":2,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 22. 22 < 35이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 35. 35와 같아 탐색을 끝냅니다.","2번째 비교에서 찾습니다."],"tgt":35},{"n":37,"part":"binary","lv":2,"q":"오름차순 배열 [9, 13, 24, 30, 37, 45, 51, 58]에서 24를 이진 탐색할 때, 값과 비교하는 횟수는 모두 몇 번인가? (찾으면 바로 끝)","viz":{"array":[9,13,24,30,37,45,51,58],"marks":{"0":["low"],"7":["high"]}},"opts":["3","5","4","2"],"ans":0,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 30. 30 > 24이므로 왼쪽으로: high = 2.","2번째 비교: mid = 1, 값 13. 13 < 24이므로 오른쪽으로: low = 2.","3번째 비교: mid = 2, 값 24. 24와 같아 탐색을 끝냅니다.","비교는 모두 3번입니다."],"tgt":24},{"n":38,"part":"binary","lv":3,"q":"오름차순 배열 [2, 8, 17, 23, 32, 38, 46, 54]에서 2를 이진 탐색으로 찾을 때, 몇 번째 비교에서 찾는가?","viz":{"array":[2,8,17,23,32,38,46,54],"marks":{"0":["low"],"7":["high"]}},"opts":["2","4","5","3"],"ans":3,"exp":["low = 0, high = 7에서 시작합니다.","1번째 비교: mid = 3, 값 23. 23 > 2이므로 왼쪽으로: high = 2.","2번째 비교: mid = 1, 값 8. 8 > 2이므로 왼쪽으로: high = 0.","3번째 비교: mid = 0, 값 2. 2와 같아 탐색을 끝냅니다.","3번째 비교에서 찾습니다."],"tgt":2},{"n":39,"part":"binary","lv":3,"q":"오름차순 배열 [6, 11, 20, 27, 35, 41, 48]에 30이 없습니다. 이진 탐색에서 low > high가 되어 끝날 때, 마지막으로 확인한 mid 값은?","viz":{"array":[6,11,20,27,35,41,48],"marks":{"0":["low"],"6":["high"]}},"opts":["4","5","3","6"],"ans":0,"exp":["low = 0, high = 6에서 시작합니다.","1번째 비교: mid = 3, 값 27. 27 < 30이므로 오른쪽으로: low = 4.","2번째 비교: mid = 5, 값 41. 41 > 30이므로 왼쪽으로: high = 4.","3번째 비교: mid = 4, 값 35. 35 > 30이므로 왼쪽으로: high = 3.","마지막으로 확인한 mid는 4이고, 그 뒤 low(4) > high(3)가 되어 찾지 못하고 끝납니다."],"tgt":30},{"n":40,"part":"binary","lv":3,"q":"오름차순 배열 [4, 12, 19, 26, 33, 38, 44, 51]에서 51을 이진 탐색합니다. 첫 번째 비교(mid = 3, 값 26) 뒤의 low와 high는?","viz":{"array":[4,12,19,26,33,38,44,51],"marks":{"0":["low"],"7":["high"]}},"opts":["low = 4, high = 7","low = 0, high = 3","low = 0, high = 2","low = 3, high = 7"],"ans":0,"exp":["low = 0, high = 7이므로 첫 mid = (0 + 7) // 2 = 3입니다.","인덱스 3의 값은 26입니다.","26 < 51이므로 찾는 값은 오른쪽에 있습니다. low = mid + 1 = 4, high는 7 그대로입니다.","따라서 첫 비교 뒤에는 low = 4, high = 7입니다."],"tgt":51}];
+const PART = {quick:["퀵 정렬","b1"], binary:["이진 탐색","b2"]};
+const LET = ["A","B","C","D"];
+const KEY = "info-quick-binary-40-quiz-v1";
+
+let state = {part:"all", wrongOnly:false, wrongIds:[], ans:{}};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(s && typeof s === "object"){ state.ans = s.ans || {}; }
+}catch(e){}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ans:state.ans})); }catch(e){}
+}
+function esc(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function vizHTML(v){
+  if(!v || !v.array) return "";
+  const marks = v.marks || {};
+  let boxes = "", ixs = "";
+  v.array.forEach(function(val, i){
+    const m = marks[String(i)] || [];
+    const cls = m.length ? "box m-" + m[0] : "box";
+    const badge = m.map(function(x){ return '<span class="bg ' + x + '">' + x + '</span>'; }).join("");
+    boxes += '<div class="cell"><div class="badgeRow">' + badge + '</div><div class="' + cls + '">' + val + '</div></div>';
+    ixs += '<div class="cell"><div class="ix">' + i + '</div></div>';
+  });
+  return '<div class="arrWrap"><div class="arr">' + boxes + '</div><div class="arr ixrow">' + ixs + '</div></div>';
+}
+function cardHTML(d){
+  const a = state.ans[d.n];
+  const answered = a !== undefined;
+  const p = PART[d.part];
+  let opts = "";
+  d.opts.forEach(function(o, j){
+    let cls = "opt";
+    if(answered){
+      if(j === d.ans) cls += " correct";
+      else if(j === a) cls += " wrong";
+    }
+    opts += '<button class="' + cls + '" data-n="' + d.n + '" data-opt="' + j + '">' +
+            '<span class="ol">' + LET[j] + '</span><span class="ot">' + esc(o) + '</span></button>';
+  });
+  let body = vizHTML(d.viz);
+  let fb = "";
+  if(answered){
+    fb = (a === d.ans)
+      ? '<div class="fb ok">⭕ 정답! ' + LET[d.ans] + '번이 맞아요.</div>'
+      : '<div class="fb no">❌ 오답 — 정답은 ' + LET[d.ans] + '번이에요.</div>';
+    fb += '<details class="exp" open><summary>해설</summary><ol>' +
+          d.exp.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ol></details>';
+  }
+  return '<section class="card" data-n="' + d.n + '">' +
+         '<div class="chead"><span class="badge ' + p[1] + '">' + p[0] + '</span>' +
+         '<span class="lv l' + d.lv + '">Lv.' + d.lv + '</span>' +
+         '<span class="num">' + d.n + '번</span></div>' +
+         '<div class="q">' + esc(d.q) + '</div>' + body +
+         '<div class="opts">' + opts + '</div>' + fb + '</section>';
+}
+function stats(){
+  let done = 0, ok = 0, wrong = 0;
+  DATA.forEach(function(d){
+    const a = state.ans[d.n];
+    if(a !== undefined){
+      done++;
+      if(a === d.ans) ok++; else wrong++;
+    }
+  });
+  const pct = Math.round(done / DATA.length * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("barTxt").textContent = done + " / " + DATA.length + " (" + pct + "%)";
+  document.getElementById("scoreOk").textContent = ok;
+  document.getElementById("scoreDone").textContent = done;
+  document.getElementById("wrongOnly").classList.toggle("on", state.wrongOnly);
+  return wrong;
+}
+function render(){
+  const list = document.getElementById("list");
+  let items = DATA.filter(function(d){ return state.part === "all" || d.part === state.part; });
+  if(state.wrongOnly){
+    items = items.filter(function(d){ return state.wrongIds.indexOf(d.n) >= 0; });
+  }
+  list.innerHTML = items.length ? items.map(cardHTML).join("")
+    : '<div class="empty">' + (state.wrongOnly ? '틀린 문제가 없어요. <br>전체 문제로 돌아가 새로 풀어 보세요.' : '이 유형에 문제가 없어요.') + '</div>';
+  stats();
+}
+
+document.getElementById("partChips").addEventListener("click", function(e){
+  const b = e.target.closest(".chip"); if(!b) return;
+  state.part = b.dataset.part;
+  document.querySelectorAll("#partChips .chip").forEach(function(c){ c.classList.toggle("on", c === b); });
+  render();
+});
+
+document.getElementById("list").addEventListener("click", function(e){
+  const b = e.target.closest("button.opt"); if(!b) return;
+  const n = Number(b.dataset.n), o = Number(b.dataset.opt);
+  if(state.ans[n] !== undefined) return;
+  state.ans[n] = o;
+  save();
+  const d = DATA.find(function(x){ return x.n === n; });
+  const card = b.closest(".card");
+  if(card && d) card.outerHTML = cardHTML(d);
+  stats();
+});
+
+document.getElementById("wrongOnly").addEventListener("click", function(){
+  if(!state.wrongOnly){
+    const ids = [];
+    DATA.forEach(function(d){
+      const a = state.ans[d.n];
+      if(a !== undefined && a !== d.ans) ids.push(d.n);
+    });
+    if(ids.length === 0){ alert("아직 틀린 문제가 없어요. 먼저 문제를 풀어 보세요!"); return; }
+    state.wrongIds = ids;
+    ids.forEach(function(n){ delete state.ans[n]; });
+    state.wrongOnly = true;
+    save();
+  }else{
+    state.wrongOnly = false;
+    state.wrongIds = [];
+  }
+  render();
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+document.getElementById("reset").addEventListener("click", function(){
+  if(!confirm("푼 기록을 모두 지울까요?")) return;
+  state.ans = {}; state.wrongOnly = false; state.wrongIds = [];
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
