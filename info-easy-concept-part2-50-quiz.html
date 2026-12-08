@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>정보 · 쉬운 개념 50제 ② 뒷부분(25~32쪽)</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2130; --sub:#6b7488; --line:#e4e8f1;
+    --accent:#2f6df6; --accent2:#e8f0ff;
+    --ok:#12a05c; --okbg:#e9f9f0; --no:#e03131; --nobg:#fdecec;
+    --pivot:#e8590c; --low:#1c7ed6; --high:#12915a; --mid:#7048e8;
+    --p1:#12a05c; --p2:#2f6df6; --p3:#e8590c; --p4:#7048e8; --p5:#0c8599;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding:14px 13px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:2px 0 4px;letter-spacing:-.6px;font-weight:800}
+  .sub{font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.5}
+
+  details.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:0 0 12px}
+  details.rules summary{font-size:13px;font-weight:800;color:#39415a;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .15s}
+  details.rules[open] summary::before{transform:rotate(90deg)}
+  details.rules .rbody{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+  details.rules h4{margin:12px 0 5px;font-size:12.5px;color:var(--accent);letter-spacing:-.2px}
+  details.rules h4:first-child{margin-top:0}
+  details.rules ul{margin:0;padding-left:16px}
+  details.rules li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:3px}
+
+  .panel{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    margin:0 -13px 9px; padding:8px 13px 8px; border-bottom:1px solid rgba(27,33,48,.06);
+  }
+  .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1.4px solid var(--line); background:#fff; color:#4a5170;
+    border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700;
+    font-family:inherit; line-height:1.2;
+  }
+  .chip.on{background:#39415a;border-color:#39415a;color:#fff}
+  .chip[data-part="sys"].on{background:var(--p1);border-color:var(--p1)}
+  .chip[data-part="data"].on{background:var(--p2);border-color:var(--p2)}
+  .chip[data-part="algo"].on{background:var(--p3);border-color:var(--p3)}
+  .chip[data-part="py"].on{background:var(--p4);border-color:var(--p4)}
+  .chip[data-part="ai"].on{background:var(--p5);border-color:var(--p5)}
+  .barWrap{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+  .bar{flex:1;height:7px;border-radius:99px;background:#e3e8f2;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f6df6,#12a05c);transition:width .25s}
+  .barTxt{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tools{display:flex;align-items:center;gap:6px}
+  .switch{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:11.5px;font-weight:800;color:#4a5170;background:#fff;border:1.4px solid var(--line);
+    border-radius:999px;padding:6px 10px;line-height:1.2;
+  }
+  .switch.on{color:#b02525;border-color:#f3c2c2;background:#fff5f5}
+  .tools .reset{font-family:inherit;font-size:11px;font-weight:700;color:var(--sub);background:none;border:0;padding:6px 2px}
+  .score{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .score b{color:var(--accent);font-size:13px}
+
+  .card{background:var(--card);border-radius:16px;padding:13px 13px 14px;margin-bottom:11px;box-shadow:0 1px 10px rgba(27,33,48,.05)}
+  .chead{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:2.5px 6px;letter-spacing:-.2px}
+  .b1{background:var(--p1)} .b2{background:var(--p2)} .b3{background:var(--p3)} .b4{background:var(--p4)} .b5{background:var(--p5)}
+  .lv{font-size:10.5px;font-weight:800;border-radius:6px;padding:2.5px 6px;background:#f0f2f8;color:#5a6379}
+  .lv.l1{background:#e9f9f0;color:#0b7a46} .lv.l2{background:#e8f0ff;color:#1e51c0} .lv.l3{background:#fff2e9;color:#b34700}
+  .num{margin-left:auto;font-size:11.5px;font-weight:800;color:#9aa2b5;font-variant-numeric:tabular-nums}
+  .q{font-size:15px;font-weight:700;line-height:1.6;letter-spacing:-.3px;word-break:keep-all;margin:0}
+
+  pre.code{
+    background:#1e2433;color:#e8edf7;border-radius:11px;padding:11px 12px;margin:11px 0 4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-size:12.8px;line-height:1.62;overflow-x:auto;white-space:pre;tab-size:4;
+    -webkit-overflow-scrolling:touch;
+  }
+  pre.ascii{
+    background:#f8fafd;color:#33405c;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:11px 0 4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+    overflow-x:auto;white-space:pre;
+  }
+
+  .arrWrap{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:8px 7px 5px;margin:11px 0 3px;overflow-x:auto}
+  .arr{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-width:0}
+  .cell{min-width:0}
+  .badgeRow{height:15px;display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-bottom:3px}
+  .bg{font-size:9px;font-weight:800;color:#fff;border-radius:5px;padding:1px 3px;letter-spacing:-.3px;line-height:1.15}
+  .bg.pivot{background:var(--pivot)} .bg.low{background:var(--low)}
+  .bg.high{background:var(--high)} .bg.mid{background:var(--mid)}
+  .box{height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#fff;
+    border:2px solid var(--line);font-size:clamp(11px,3.6vw,15px);font-weight:800;font-variant-numeric:tabular-nums}
+  .box.m-pivot{border-color:var(--pivot);background:#fff4ec;color:#a53f00}
+  .box.m-low{border-color:var(--low);background:#eef5fe;color:#155ea8}
+  .box.m-high{border-color:var(--high);background:#ecfaf2;color:#0b7a46}
+  .box.m-mid{border-color:var(--mid);background:#f3efff;color:#5631c4}
+  .ixrow{margin-top:3px}
+  .ix{text-align:center;font-size:9.5px;color:#9aa2b5;font-variant-numeric:tabular-nums;font-weight:700}
+
+  .opts{margin-top:10px}
+  .opt{
+    display:flex;gap:9px;width:100%;text-align:left;font-family:inherit;
+    background:#fbfcff;border:1.6px solid var(--line);border-radius:12px;
+    padding:10px 11px;margin-bottom:7px;font-size:14px;font-weight:600;color:var(--ink);
+    line-height:1.45;letter-spacing:-.2px;word-break:keep-all;
+  }
+  .opt:last-child{margin-bottom:0}
+  .opt .ol{width:20px;height:20px;flex:0 0 20px;border-radius:6px;background:#eef1f8;color:#67718a;
+    font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.correct .ol{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--no);background:var(--nobg)}
+  .opt.wrong .ol{background:var(--no);color:#fff}
+  .opt.correct .ot::after{content:"  ✓";color:var(--ok);font-weight:800}
+  .opt.wrong .ot::after{content:"  ✕";color:var(--no);font-weight:800}
+
+  .fb{font-size:13px;font-weight:800;border-radius:10px;padding:9px 11px;margin:11px 0 8px;letter-spacing:-.2px}
+  .fb.ok{background:var(--okbg);color:#0b7a46}
+  .fb.no{background:var(--nobg);color:#b02525}
+  .fb.mid{background:var(--accent2);color:#1e51c0}
+  details.exp{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:0;margin-top:0}
+  details.exp summary{list-style:none;cursor:pointer;font-size:12px;font-weight:800;color:var(--accent);padding:9px 12px;display:flex;align-items:center;gap:5px}
+  details.exp summary::-webkit-details-marker{display:none}
+  details.exp summary::before{content:"▸";font-size:11px;transition:transform .15s}
+  details.exp[open] summary::before{transform:rotate(90deg)}
+  details.exp ol{margin:0;padding:0 12px 10px 30px}
+  details.exp li{font-size:12.5px;line-height:1.62;color:#3c445a;margin-bottom:5px;letter-spacing:-.2px;word-break:keep-all}
+  details.exp li::marker{color:var(--accent);font-weight:800}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:30px 0;line-height:1.7}
+  .foot{text-align:center;font-size:11px;color:#a2a9ba;margin-top:16px;line-height:1.6}
+  .chips{flex-wrap:wrap;overflow:visible}
+  .opt.codeopt .ot{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:12.4px;line-height:1.55;letter-spacing:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>정보 · 쉬운 개념 50제 ②</h1>
+  <p class="sub">충북외고 1학년 정보 · 프린트 25~32쪽(프로그래밍 뒷부분)만 골라 50제 · 자료형·변수 7 / 입출력·파일 9 / 함수 8 / 리스트·딕셔너리 10 / 제어 구조 16<br>앞의 50제와 겹치지 않게 새로 만들었습니다. 개념만 알면 풀리는 Lv.1~2 문제입니다.</p>
+
+  <details class="rules" open>
+    <summary>이 50제에 나오는 개념만 30초 점검 (프린트 25~32쪽)</summary>
+    <div class="rbody">
+      <h4>변수와 자료형 (25쪽)</h4>
+      <ul>
+        <li>하나의 값: 정수형 int · 실수형 float(소수점) · 문자열형 str · 부울형 bool(True/False)</li>
+        <li>여러 개의 값: 리스트 [ ] · 튜플 ( ) · 딕셔너리 {키: 값}</li>
+        <li>type(값) = 그 값의 자료형을 알려 줌 / 변수에 새 값을 저장하면 값도 자료형도 새 값 기준으로 바뀜</li>
+      </ul>
+      <h4>표준 입출력과 파일 입출력 (26쪽)</h4>
+      <ul>
+        <li>입력 → 처리 → 출력 / print()는 쉼표로 여러 값 출력, 수식은 계산해서 출력</li>
+        <li>open(파일명, 파일입출력모드) · 'r' 읽기 · 'w' 쓰기 · 'a' 추가 / close()로 닫기</li>
+        <li>read() 전체를 문자열 / readline() 한 줄 / readlines() 줄마다 리스트 / write() 현재 위치에 저장</li>
+      </ul>
+      <h4>함수 (27쪽)</h4>
+      <ul>
+        <li>def 함수이름(매개변수): / 괄호 안 변수 = 매개변수, 호출할 때 넘기는 값 = 인수</li>
+        <li>return = 결과를 돌려줌 / 정의만 해서는 실행되지 않고 호출해야 실행, 끝나면 호출한 곳으로 돌아감</li>
+        <li>내장 함수(print·input·str·abs·divmod·max) vs 외장 함수(import random 등)</li>
+        <li>함수의 장점: 같은 기능 재사용 → 코드 중복 감소, 기능별 모듈화, 고칠 때 그 함수만 수정</li>
+      </ul>
+      <h4>리스트 · 딕셔너리 · 2차원 데이터 (27~29쪽)</h4>
+      <ul>
+        <li>리스트 인덱스는 0부터 / append()는 맨 뒤에 하나 추가 · T_size[0] = 100으로 수정</li>
+        <li>딕셔너리는 중복 키 불가 → 중복 키를 넣으면 기존 키의 값이 수정됨 / 새 키는 d['키'] = 값으로 추가</li>
+        <li>2차원 리스트: 가로 = 행(row), 세로 = 열(column) / class1[행][열]</li>
+        <li>2차원 딕셔너리: class1['미술']['상의'] / 1차원 데이터가 모이면 2차원 데이터</li>
+      </ul>
+      <h4>제어 구조 · 중첩 · 반복 (29~32쪽)</h4>
+      <ul>
+        <li>순차(위→아래) · 선택(조건에 따라) · 반복(조건 동안 되풀이) / else는 if 없이 못 씀</li>
+        <li>비교 연산자 == != &gt;= &lt;= / % 2 == 0 짝수, % 2 == 1 홀수</li>
+        <li>중첩 제어 구조 3유형: 반복문 안에 선택문 · 반복문 안에 반복문 · 선택문 안에 선택문</li>
+        <li>and = 둘 다 참 / or = 하나만 참 / not = 논릿값 뒤집기 / '남' in sex = 포함되어 있으면 참</li>
+        <li>for = 반복 범위만큼(리스트·튜플·range·문자열) / range(시작, 끝, 간격) / while = 횟수가 정해지지 않았을 때</li>
+        <li>break = 반복문 완전히 끝냄 / continue = 이번 반복만 건너뛰고 계속 / 조건을 안 풀면 무한 루프</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="panel">
+    <div class="chips" id="partChips">
+      <button class="chip on" data-part="all">전체 50</button>
+      <button class="chip" data-part="vartype">자료형·변수 7</button>
+      <button class="chip" data-part="io">입출력·파일 9</button>
+      <button class="chip" data-part="func">함수 8</button>
+      <button class="chip" data-part="list">리스트·딕셔너리 10</button>
+      <button class="chip" data-part="ctrl">제어 구조 16</button>
+    </div>
+    <div class="barWrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="barTxt" id="barTxt">0 / 60</span>
+    </div>
+    <div class="tools">
+      <button class="switch" id="wrongOnly">틀린 문제만 다시 풀기</button>
+      <button class="reset" id="reset">기록 지우기</button>
+      <span class="score">정답 <b id="scoreOk">0</b> / 푼 <b id="scoreDone">0</b></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">선지를 누르면 바로 채점되고 해설이 열립니다.<br>진행 상황은 이 기기에 자동 저장됩니다.</p>
+</div>
+
+<script>
+const DATA = [{"n":1,"part":"vartype","lv":1,"q":"다음 중 소수점이 있는 값을 표현하는 자료형은?","code":null,"viz":null,"opts":["부울형(bool)","실수형(float)","문자열형(str)","정수형(int)"],"ans":1,"exp":["교과서 자료형 표에서 실수형(float)은 -3.5, 1.2E6, 100.0처럼 소수점이 있는 실수를 표현합니다.","정수형(int)은 -100, 0, 100처럼 소수점이 없는 정수를 표현합니다."]},{"n":2,"part":"vartype","lv":1,"q":"다음 중 참(True)과 거짓(False) 두 가지 값만 표현하는 자료형은?","code":null,"viz":null,"opts":["부울형(bool)","문자열형(str)","정수형(int)","실수형(float)"],"ans":0,"exp":["부울형(bool)은 예/아니요처럼 참(True) 또는 거짓(False)으로 판단되는 자료를 표현합니다.","'True', 'False'처럼 따옴표로 묶으면 문자열이 되므로 구분해야 합니다."]},{"n":3,"part":"vartype","lv":1,"q":"type() 함수에 대한 설명으로 옳은 것은?","code":null,"viz":null,"opts":["값의 자료형을 알려 준다","값을 파일에 저장한다","값을 정수로 바꾸어 준다","값을 화면에 출력한다"],"ans":0,"exp":["type()은 괄호 안에 넣은 값이 어떤 자료형인지 알려 주는 함수입니다.","교과서 예시처럼 type(100)은 <class 'int'>, type('Python')은 <class 'str'>을 돌려줍니다."]},{"n":4,"part":"vartype","lv":2,"q":"다음 코드의 실행 결과는?","code":"print(type(3.14))","viz":null,"opts":["<class 'float'>","<class 'bool'>","<class 'int'>","<class 'str'>"],"ans":0,"exp":["3.14는 소수점이 있는 실수이므로 실수형(float)입니다.","그래서 type()이 <class 'float'>를 알려 줍니다."]},{"n":5,"part":"vartype","lv":1,"q":"변수 a에 정수 100을 저장했다가 같은 변수에 문자열 'Python'을 다시 저장하였다. a의 자료형은 어떻게 되는가?","code":null,"viz":null,"opts":["계속 정수형(int)이다","나중에 저장한 값에 따라 문자열형(str)이 된다","자료형이 없어진다","정수형과 문자열형이 함께 저장된다"],"ans":1,"exp":["교과서는 저장된 값이 있던 변수에 새로운 값을 저장하면 기존에 있던 값은 지워지고 새 값으로 바뀐다고 설명합니다.","자료형도 새로 저장한 값을 따르므로 a는 문자열형(str)이 됩니다."]},{"n":6,"part":"vartype","lv":1,"q":"다음 중 여러 개의 값을 한꺼번에 저장하는 자료형을 바르게 묶은 것은?","code":null,"viz":null,"opts":["int · float · bool","문자열형 · 부울형","리스트 · 튜플 · 딕셔너리","정수형 · 실수형"],"ans":2,"exp":["교과서 자료형 표는 하나의 값만 저장하는 정수형·실수형·문자열형·부울형과, 여러 개의 값을 저장하는 리스트·튜플·딕셔너리로 나눕니다.","리스트는 [ ], 튜플은 ( ), 딕셔너리는 {키: 값} 모양으로 만듭니다."]},{"n":7,"part":"vartype","lv":1,"q":"다음 중 딕셔너리를 만드는 표기로 옳은 것은?","code":null,"viz":null,"opts":["('국어', 90, '수학', 85)","{'국어', 90, '수학', 85}","['국어', 90, '수학', 85]","{'국어': 90, '수학': 85}"],"ans":3,"exp":["딕셔너리는 { } 안에 키(key)와 값(value)을 '키: 값' 모양으로 짝지어 저장합니다.","교과서 예시도 {'사과': 'apple', '배': 'pear'}처럼 {키: 값}으로 씁니다."]},{"n":8,"part":"io","lv":1,"q":"키보드로 값을 입력받고, 처리한 뒤, 모니터에 결과를 보여 주는 프로그램의 3단계를 순서대로 바르게 나열한 것은?","code":null,"viz":null,"opts":["처리 → 입력 → 출력","입력 → 출력 → 처리","출력 → 처리 → 입력","입력 → 처리 → 출력"],"ans":3,"exp":["표준 입출력 프로그램은 사용자에게 값을 입력받는 '입력', 원하는 결과를 만드는 '처리', 결과를 보여 주는 '출력' 순서로 이루어집니다.","이 세 단계가 프로그램의 기본 흐름입니다."]},{"n":9,"part":"io","lv":1,"q":"print() 함수에 대한 설명으로 옳은 것은?","code":null,"viz":null,"opts":["괄호 안의 값들을 쉼표로 구분해 출력하고, 수식을 넣으면 계산한 결과를 출력한다","괄호 안의 값을 항상 문자열로 바꾸어 저장한다","출력한 값을 파일에 자동으로 저장한다","괄호 안에는 한 개의 값만 넣을 수 있다"],"ans":0,"exp":["print()는 괄호 안의 여러 값을 쉼표로 구분해 출력하고, 수식이 들어 있으면 계산한 결과를 출력합니다.","출력 후에는 줄을 바꾸며, 괄호 안에 변수를 넣으면 변수에 저장된 값이 출력됩니다."]},{"n":10,"part":"io","lv":2,"q":"다음 코드를 실행하면 화면에 무엇이 출력되는가?","code":"a = 7\nb = 5\nprint(a, '*', b, '의 계산 결과는', a * b, '입니다.')","viz":null,"opts":["7 * 5 의 계산 결과는 75 입니다.","7 * 5의 계산 결과는 35 입니다.","a * b 의 계산 결과는 a * b 입니다.","7 * 5 의 계산 결과는 35 입니다."],"ans":3,"exp":["print()는 쉼표로 나열한 값 사이에 공백을 한 칸씩 넣어 출력합니다.","a와 b는 변수에 저장된 7, 5로, a * b는 계산한 값 35로 출력됩니다."]},{"n":11,"part":"io","lv":1,"q":"파일을 열 때 open() 함수의 괄호 안에 차례로 들어가는 두 가지는?","code":null,"viz":null,"opts":["파일명, 파일의 크기","파일명, 줄의 개수","파일명, 파일 입출력 모드","변수명, 파일명"],"ans":2,"exp":["교과서는 파일 변수 = open(파일명, 파일입출력모드) 모양으로 파일을 엽니다.","첫 번째에는 읽거나 저장할 파일 이름, 두 번째에는 'r'·'w'·'a' 같은 파일 입출력 모드를 적습니다."]},{"n":12,"part":"io","lv":1,"q":"다음 중 파일의 전체 내용을 한 번에 읽어 문자열로 반환하는 함수는?","code":null,"viz":null,"opts":["readlines()","read()","readline()","write()"],"ans":1,"exp":["read()는 파일 전체 내용을 하나의 문자열로 반환합니다.","readline()은 한 줄만, readlines()는 각 줄을 요소로 하는 리스트를 반환합니다."]},{"n":13,"part":"io","lv":1,"q":"파일 포인터의 위치에서 한 줄만 읽어 오는 파일 처리 함수는?","code":null,"viz":null,"opts":["readline()","close()","readlines()","read()"],"ans":0,"exp":["readline()은 파일 포인터의 위치에서 줄을 하나 읽고, 포인터를 그다음 줄로 옮깁니다.","그래서 readline()을 여러 번 부르면 한 줄씩 차례로 읽을 수 있습니다."]},{"n":14,"part":"io","lv":1,"q":"파일의 내용을 줄 단위로 나누어, 각 줄을 요소로 가지는 리스트로 반환하는 함수는?","code":null,"viz":null,"opts":["write()","readline()","readlines()","read()"],"ans":2,"exp":["readlines()는 파일 포인터 위치 이후의 모든 줄을 읽어 각 줄을 요소로 가지는 리스트로 반환합니다.","전체를 하나의 문자열로 받고 싶을 때는 read()를 씁니다."]},{"n":15,"part":"io","lv":1,"q":"파일 처리가 끝난 뒤 파일을 닫아 줄 때 사용하는 함수는?","code":null,"viz":null,"opts":["read()","close()","write()","open()"],"ans":1,"exp":["파일 처리가 끝난 후에는 close() 함수를 사용해 파일을 닫아 줍니다.","파일 변수.close() 모양으로 씁니다."]},{"n":16,"part":"io","lv":1,"q":"파일 포인터의 현재 위치에 내용을 저장하는 함수는?","code":null,"viz":null,"opts":["open()","write()","read()","close()"],"ans":1,"exp":["교과서 표에서 'w'(쓰기), 'a'(추가) 모드에서 함께 쓰는 함수는 write()입니다.","f.write('태양이 바다에 미광을 비추면\\n')처럼 저장할 내용을 넣어 씁니다."]},{"n":17,"part":"func","lv":1,"q":"함수를 사용하는 까닭으로 옳은 것은?","code":null,"viz":null,"opts":["변수를 하나도 사용하지 않아도 된다","프로그램의 실행 결과가 항상 두 배가 된다","파일을 자동으로 만들어 준다","같은 기능이 필요한 여러 곳에서 다시 사용할 수 있어 코드의 중복을 줄일 수 있다"],"ans":3,"exp":["함수는 특정 기능을 수행하는 코드를 모아 둔 것으로, 필요할 때 여러 번 호출해 다시 사용할 수 있습니다.","또한 기능을 바꿀 때 그 함수만 고치면 되고, 기능별로 나누어 코드가 간결해집니다."]},{"n":18,"part":"func","lv":1,"q":"파이썬에서 사용자가 직접 함수를 정의할 때 사용하는 것은?","code":null,"viz":null,"opts":["import","if","def","for"],"ans":2,"exp":["사용자 정의 함수는 def 다음에 함수 이름과 괄호를 쓰고 만듭니다.","예를 들어 def greet(name): 처럼 함수 정의를 시작합니다."]},{"n":19,"part":"func","lv":1,"q":"함수를 정의할 때 함수 이름 뒤 괄호 안에 적는 변수를 무엇이라고 하는가?","code":null,"viz":null,"opts":["반환값","인수","내장 함수","매개변수"],"ans":3,"exp":["함수 정의에서 괄호 안에 적는 변수를 매개변수라고 합니다.","함수를 호출할 때 매개변수에 실제로 전달하는 값은 인수라고 합니다."]},{"n":20,"part":"func","lv":1,"q":"함수를 호출할 때 함수에 전달하는 값을 무엇이라고 하는가?","code":null,"viz":null,"opts":["인수","반환값","외장 함수","매개변수"],"ans":0,"exp":["함수를 사용하려면 함수 이름과 함께 괄호 안에 값을 넣어 호출하는데, 이때 전달하는 값이 인수입니다.","교과서 예시 len('python')에서 'python'이 인수입니다."]},{"n":21,"part":"func","lv":1,"q":"함수가 실행을 마치고 결과를 돌려줄 때 사용하는 것은?","code":null,"viz":null,"opts":["print","input","open","return"],"ans":3,"exp":["함수는 특정 기능을 수행한 뒤 그 결과를 return으로 돌려줄 수 있습니다.","교과서도 함수를 필요한 값을 입력받아 결괏값을 되돌려주는 방법으로 구성한다고 설명합니다."]},{"n":22,"part":"func","lv":1,"q":"다음 중 파이썬에서 기본으로 제공하는 내장 함수가 아닌 것은?","code":null,"viz":null,"opts":["input()","print()","max()","random.random()"],"ans":3,"exp":["print(), input(), str(), abs(), divmod(), max()는 파이썬에 기본으로 들어 있는 내장 함수입니다.","random.random()은 import random으로 불러와 사용하는 외장 함수입니다."]},{"n":23,"part":"func","lv":2,"q":"다음 함수에서 매개변수의 개수는?","code":"def hello(name, age):\n    print(name, '님은', age, '살입니다.')","viz":null,"opts":["1개","3개","0개","2개"],"ans":3,"exp":["함수 이름 뒤 괄호 안에 name, age 두 개의 변수가 적혀 있습니다.","괄호 안에 적힌 변수는 매개변수이므로 2개입니다."]},{"n":24,"part":"func","lv":1,"q":"함수에 대한 설명으로 옳지 않은 것은?","code":null,"viz":null,"opts":["함수는 정의만 해 두면 호출하지 않아도 바로 실행된다","함수는 특정 기능을 수행하는 코드를 모아 놓은 것이다","함수의 실행이 끝나면 함수를 호출한 위치로 되돌아간다","함수를 사용하면 같은 코드를 여러 번 쓰지 않아도 된다"],"ans":0,"exp":["함수는 정의만 해서는 실행되지 않고, 정의한 다음 코드에서 호출해야 실행됩니다.","교과서도 함수의 실행이 끝나면 함수를 호출한 위치로 되돌아가 다음 코드가 이어서 실행된다고 설명합니다."]},{"n":25,"part":"list","lv":1,"q":"다음 중 리스트의 맨 뒤에 값을 하나 추가하는 함수는?","code":null,"viz":null,"opts":["input()","append()","type()","read()"],"ans":1,"exp":["append()는 리스트 끝에 새로운 값을 추가합니다.","교과서 예시 T_size.append(95)를 실행하면 리스트 마지막에 95가 붙습니다."]},{"n":26,"part":"list","lv":2,"q":"다음 코드를 실행했을 때 출력되는 것은?","code":"T_size = [85, 100]\nT_size.append(105)\nprint(T_size)","viz":null,"opts":["[85, 100, 105]","[85, 100]","[85, 105, 100]","[105, 85, 100]"],"ans":0,"exp":["append(105)는 리스트의 맨 뒤에 105를 추가합니다.","그래서 [85, 100, 105]가 출력됩니다."]},{"n":27,"part":"list","lv":1,"q":"다음 중 리스트 T_size의 첫 번째 값을 100으로 바꾸는 코드는?","code":null,"viz":null,"opts":["T_size.append(100)","T_size[1] = 100","T_size[0] = 100","T_size = 100"],"ans":2,"exp":["리스트의 인덱스는 0부터 시작하므로 첫 번째 값은 T_size[0]입니다.","T_size[0] = 100처럼 인덱스를 이용해 값을 수정합니다."]},{"n":28,"part":"list","lv":1,"q":"딕셔너리에 이미 있는 키를 다시 입력하면 어떻게 되는가?","code":null,"viz":null,"opts":["오류가 발생해 실행되지 않는다","기존의 키가 지워진다","기존 키의 값이 새로 입력한 값으로 수정된다","같은 키가 하나 더 추가된다"],"ans":2,"exp":["딕셔너리에는 중복된 키를 사용할 수 없습니다.","그래서 중복된 키를 입력하면 기존 키의 값이 새로 입력한 값으로 수정됩니다."]},{"n":29,"part":"list","lv":2,"q":"다음 코드의 실행 결과는?","code":"T_size = {'내빈': 85, '미술': 100}\nT_size['준서'] = 95\nprint(T_size)","viz":null,"opts":["{'내빈': 85, '미술': 100}","{'내빈': 85, '미술': 100, '준서': 95}","{'준서': 95}","오류가 발생한다"],"ans":1,"exp":["T_size['준서'] = 95는 딕셔너리에 '준서'라는 키와 값 95를 새로 저장합니다.","이미 있던 키와 값은 그대로 남아 {'내빈': 85, '미술': 100, '준서': 95}가 됩니다."]},{"n":30,"part":"list","lv":1,"q":"2차원 리스트에서 세로 방향으로 나열된 데이터를 무엇이라고 하는가?","code":null,"viz":null,"opts":["키(key)","인덱스(index)","행(row)","열(column)"],"ans":3,"exp":["교과서는 2차원 리스트에서 가로 방향으로 나열된 데이터를 행(row), 세로 방향으로 나열된 데이터를 열(column)이라고 합니다.","값에 접근할 때는 리스트명[행번호][열번호]처럼 대괄호를 두 번 사용합니다."]},{"n":31,"part":"list","lv":2,"q":"다음 코드를 실행했을 때 출력되는 것은?","code":"class1 = [['내빈', 95, 250], ['미술', 85, 230], ['민수', 100, 270]]\nprint(class1[1][2])","viz":null,"opts":["'미술'","270","230","85"],"ans":2,"exp":["class1[1]은 두 번째 행인 ['미술', 85, 230]입니다.","그 행에서 [2]는 세 번째 값이므로 230이 출력됩니다."]},{"n":32,"part":"list","lv":2,"q":"class1 = [['내빈', 95, 250], ['미술', 85, 230], ['민수', 100, 270]] 일 때, '미술' 반 학생의 상의 치수(230)를 100으로 바꾸는 코드는?","code":null,"viz":null,"opts":["class1[2][1] = 100","class1[1] = 100","class1[1][2] = 100","class1[0][1] = 100"],"ans":2,"exp":["'미술' 반은 두 번째 행이므로 행 번호가 1이고, 상의 치수는 그 행의 세 번째 값이므로 열 번호가 2입니다.","그래서 class1[1][2] = 100으로 수정합니다."]},{"n":33,"part":"list","lv":2,"q":"다음 코드의 실행 결과로 옳은 것은?","code":"class1 = {'미술': {'상의': 85, '신발': 230}, '내빈': {'상의': 95, '신발': 250}}\nprint(class1['미술']['신발'])","viz":null,"opts":["95","230","85","250"],"ans":1,"exp":["2차원 딕셔너리에서는 대괄호에 키를 두 번 넣어 값을 가져옵니다.","class1['미술']은 {'상의': 85, '신발': 230}이고, 그 안에서 ['신발']은 230입니다."]},{"n":34,"part":"list","lv":1,"q":"여러 개의 1차원 데이터가 모여 만들어진 것은?","code":null,"viz":null,"opts":["문자열 데이터","2차원 데이터","정형 데이터","1차원 데이터"],"ans":1,"exp":["여러 개의 값이 모이면 1차원 데이터, 1차원 데이터가 여러 개 모이면 2차원 데이터입니다.","이런 식으로 늘어나면 3차원, 4차원 … n차원 데이터가 됩니다."]},{"n":35,"part":"ctrl","lv":1,"q":"다음 중 제어 구조에 대한 설명으로 옳지 않은 것은?","code":null,"viz":null,"opts":["선택 구조는 조건에 따라 실행할 명령이 달라지는 구조이다","반복 구조는 조건을 만족하는 동안 명령을 되풀이하는 구조이다","선택 구조는 조건과 상관없이 모든 명령을 한 번씩 실행하는 구조이다","순차 구조는 명령을 위에서 아래로 차례대로 실행하는 구조이다"],"ans":2,"exp":["순차 구조는 명령을 위에서 아래로 차례대로 실행합니다.","선택 구조는 조건이 참이면 명령 1, 거짓이면 명령 2처럼 조건에 따라 실행할 명령이 달라지므로, 모든 명령을 실행한다는 설명은 틀렸습니다."]},{"n":36,"part":"ctrl","lv":1,"q":"else에 대한 설명으로 옳은 것은?","code":null,"viz":null,"opts":["if문 없이 단독으로 사용할 수 있다","else 뒤에는 조건식을 반드시 써야 한다","if문보다 먼저 써야 한다","if문 없이는 사용할 수 없다"],"ans":3,"exp":["교과서는 else는 if문 없이 사용할 수 없고, 조건식이 필요하지 않다고 설명합니다.","if의 조건이 거짓일 때 실행할 명령을 else에 적습니다."]},{"n":37,"part":"ctrl","lv":1,"q":"다음 중 두 값이 다르면 참이 되는 비교 연산자는?","code":null,"viz":null,"opts":["!=",">=","<=","=="],"ans":0,"exp":["==는 두 값이 같으면 참, !=는 두 값이 다르면 참이 되는 비교 연산자입니다.",">=는 크거나 같음(이상), <=는 작거나 같음(이하)을 비교합니다."]},{"n":38,"part":"ctrl","lv":2,"q":"정수 number가 홀수인지 판단하는 조건식으로 옳은 것은?","code":null,"viz":null,"opts":["number % 2 == 1","number // 2 == 1","number ** 2 == 1","number % 2 == 0"],"ans":0,"exp":["%는 나눈 나머지를 계산하는 연산자입니다.","2로 나눈 나머지가 1이면 홀수, 0이면 짝수이므로 number % 2 == 1이 홀수 조건입니다."]},{"n":39,"part":"ctrl","lv":1,"q":"제어 구조 안에 또 다른 제어 구조를 포함시켜 프로그램을 작성하는 것을 무엇이라고 하는가?","code":null,"viz":null,"opts":["추상화","순차 제어 구조","문제 분해","중첩 제어 구조"],"ans":3,"exp":["조건문 안에 조건문, 반복문 안에 조건문처럼 제어 구조 안에 다른 제어 구조를 포함시키는 것을 중첩 제어 구조라고 합니다.","교과서 그림 III-10에는 반복문 안에 선택문, 반복문 안에 반복문, 선택문 안에 선택문 세 유형이 나옵니다."]},{"n":40,"part":"ctrl","lv":2,"q":"다음 중 '반복문 안에 선택문'이 들어 있는 중첩 제어 구조는?","code":null,"viz":null,"opts":["if a > b:\n    for i in range(3):\n        print(i)","for i in range(3):\n    if i == 1:\n        print(i)","if a > b:\n    if c > d:\n        print('둘 다 참')","for i in range(3):\n    for j in range(3):\n        print(i, j)"],"ans":1,"exp":["반복문(for) 안에 선택문(if)이 들어 있으면 '반복문 안에 선택문'입니다.","if 안에 for가 있으면 선택문 안에 반복문, for 안에 for는 반복문 안에 반복문, if 안에 if는 선택문 안에 선택문입니다."]},{"n":41,"part":"ctrl","lv":2,"q":"다음 중 '선택문 안에 선택문'이 들어 있는 중첩 제어 구조는?","code":null,"viz":null,"opts":["if a > b:\n    for i in range(3):\n        print(i)","for i in range(3):\n    for j in range(3):\n        print(i, j)","if a > b:\n    if c > d:\n        print('둘 다 참')","for i in range(3):\n    if i == 1:\n        print(i)"],"ans":2,"exp":["선택문(if) 안에 또 다른 선택문(if)이 들어 있으면 '선택문 안에 선택문'입니다.","헌혈 프로그램처럼 조건이 참일 때 그 안에서 다시 조건을 확인하는 경우가 여기에 해당합니다."]},{"n":42,"part":"ctrl","lv":1,"q":"논리 연산자 not에 대한 설명으로 옳은 것은?","code":null,"viz":null,"opts":["참이면 거짓으로, 거짓이면 참으로 바꾼다","값을 0과 1로 바꾼다","두 값 중 하나만 참이면 참이 된다","두 값이 모두 참일 때만 참이 된다"],"ans":0,"exp":["not 연산자는 논릿값을 뒤집어서 참이면 거짓으로, 거짓이면 참으로 바꿉니다.","and는 둘 다 참일 때, or는 하나만 참이면 참이 됩니다."]},{"n":43,"part":"ctrl","lv":1,"q":"다음 조건식에서 ('남' in sex)의 뜻으로 옳은 것은?","code":"if ('남' in sex) and (weight >= 50):\n    print('이 남성분은 헌혈할 수 있습니다.')","viz":null,"opts":["변수 sex가 '남'보다 크면 참","변수 sex와 '남'이 서로 같은지만 확인한다","변수 sex에 '남'이라는 글자가 포함되어 있으면 참","변수 sex에 '남'을 저장한다"],"ans":2,"exp":["in 연산자는 A in B 형태로 사용하며, A가 B에 포함되어 있으면 참, 포함되어 있지 않으면 거짓을 반환합니다.","그래서 '남' in sex는 입력받은 sex에 '남'이라는 글자가 들어 있으면 참이 됩니다."]},{"n":44,"part":"ctrl","lv":2,"q":"다음 헌혈 프로그램의 빈칸 (가)에 들어갈 조건식으로 알맞은 것은?","code":"age = int(input('나이: '))\nsex = input('성별: ')\nweight = int(input('몸무게: '))\nif 16 <= age <= 69:\n    if ('남' in sex) and (weight >= 50):\n        print('이 남성분은 헌혈할 수 있습니다.')\n    elif (가):\n        print('이 여성분은 헌혈할 수 있습니다.')\n    else:\n        print('헌혈할 수 없습니다.')\nelse:\n    print('헌혈할 수 없습니다.')","viz":null,"opts":["('여' in sex) and (weight >= 50)","('여' in sex) and (weight >= 45)","('여' in sex) or (weight >= 45)","('남' in sex) and (weight >= 45)"],"ans":1,"exp":["16~69세 여성이 헌혈하려면 몸무게가 45kg 이상이어야 합니다.","그래서 성별에 '여'가 포함되고 몸무게가 45 이상인지를 and로 함께 확인합니다."]},{"n":45,"part":"ctrl","lv":1,"q":"for문에 대한 설명으로 옳은 것은?","code":null,"viz":null,"opts":["주어진 반복 범위만큼 명령을 반복 실행한다","한 번만 실행하고 끝난다","반복 횟수를 절대 정할 수 없다","조건이 참인 동안 무한히 반복한다"],"ans":0,"exp":["for문은 주어진 반복 범위만큼 명령을 반복 실행하며, 반복 횟수가 정해져 있을 때 사용합니다.","반복 범위에는 리스트, 튜플, range 함수, 문자열 등이 들어갈 수 있습니다."]},{"n":46,"part":"ctrl","lv":2,"q":"다음 코드의 실행 결과로 옳은 것은?","code":"for i in range(0, 10, 2):\n    print(i)","viz":null,"opts":["0 2 4 6 8","2 4 6 8 10","0 2 4 6 8 10","0 1 2 3 4 5 6 7 8 9"],"ans":0,"exp":["range(시작, 끝, 간격)은 시작값부터 끝값 직전까지 간격만큼 건너뛰며 값을 만듭니다.","0부터 10 직전까지 2씩 건너뛰므로 0, 2, 4, 6, 8이 출력됩니다."]},{"n":47,"part":"ctrl","lv":1,"q":"while문을 사용하기에 알맞은 경우는?","code":null,"viz":null,"opts":["한 번만 실행해야 할 때","반복 횟수가 미리 정해지지 않았을 때","반복 횟수가 정확히 정해져 있을 때","반복을 전혀 하지 않아야 할 때"],"ans":1,"exp":["while문은 주로 반복 횟수가 미리 정해져 있지 않은 경우에 사용합니다.","교과서 예시처럼 값을 차례로 더해 100 이상이 될 때까지 반복하는 경우가 여기에 해당합니다."]},{"n":48,"part":"ctrl","lv":1,"q":"while문에서 조건을 해제하지 않으면 어떻게 되는가?","code":null,"viz":null,"opts":["오류 없이 한 번만 실행된다","조건이 저절로 거짓이 된다","무한 루프에 빠진다","반복문이 바로 끝난다"],"ans":2,"exp":["while문은 조건이 참인 동안 계속 반복하므로, 조건을 해제하지 않으면 무한 루프에 빠질 수 있습니다.","반복 안에서 조건에 쓰인 값을 바꾸어 조건이 거짓이 되게 해야 합니다."]},{"n":49,"part":"ctrl","lv":2,"q":"다음 코드를 실행하면 무엇이 출력되는가?","code":"score = [10, 20, -10, 30, -40, 20]\nfor i in score:\n    if i < 0:\n        break\n    print(i)\nprint('반복문 종료')","viz":null,"opts":["10, 20, -10, 30, -40, 20, 반복문 종료","10, 20, 반복문 종료","반복문 종료","10, 20, 30, 20, 반복문 종료"],"ans":1,"exp":["리스트의 값을 차례로 꺼내 i가 0보다 작으면 break로 반복문을 완전히 끝냅니다.","10, 20을 출력한 뒤 -10을 만나 break가 실행되므로 10과 20만 출력되고 '반복문 종료'가 이어서 출력됩니다."]},{"n":50,"part":"ctrl","lv":2,"q":"다음 코드의 실행 결과로 옳은 것은?","code":"score = [10, 20, -10, 30, -40, 20]\nfor i in score:\n    if i < 0:\n        continue\n    print(i)\nprint('반복문 종료')","viz":null,"opts":["10, 20, -10, 30, -40, 20, 반복문 종료","반복문 종료","10, 20, 반복문 종료","10, 20, 30, 20, 반복문 종료"],"ans":3,"exp":["i가 0보다 작으면 continue로 이번 반복만 건너뛰고 다음 값으로 넘어갑니다.","음수 -10과 -40은 출력되지 않고 10, 20, 30, 20이 차례로 출력된 뒤 '반복문 종료'가 출력됩니다."]}];
+const PART = {vartype:["자료형·변수","b2"], io:["입출력·파일","b3"], func:["함수","b4"], list:["리스트·딕셔너리","b5"], ctrl:["제어 구조","b1"]};
+const LET = ["A","B","C","D"];
+const KEY = "info-easy-concept-part2-50-quiz-v1";
+
+let state = {part:"all", wrongOnly:false, wrongIds:[], ans:{}};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(s && typeof s === "object"){ state.ans = s.ans || {}; }
+}catch(e){}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ans:state.ans})); }catch(e){}
+}
+function esc(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function vizHTML(v){
+  if(!v || !v.array) return "";
+  const marks = v.marks || {};
+  let boxes = "", ixs = "";
+  v.array.forEach(function(val, i){
+    const m = marks[String(i)] || [];
+    const cls = m.length ? "box m-" + m[0] : "box";
+    const badge = m.map(function(x){ return '<span class="bg ' + x + '">' + x + '</span>'; }).join("");
+    boxes += '<div class="cell"><div class="badgeRow">' + badge + '</div><div class="' + cls + '">' + val + '</div></div>';
+    ixs += '<div class="cell"><div class="ix">' + i + '</div></div>';
+  });
+  return '<div class="arrWrap"><div class="arr">' + boxes + '</div><div class="arr ixrow">' + ixs + '</div></div>';
+}
+function cardHTML(d){
+  const a = state.ans[d.n];
+  const answered = a !== undefined;
+  const p = PART[d.part];
+  let opts = "";
+  d.opts.forEach(function(o, j){
+    let cls = "opt";
+    if(answered){
+      if(j === d.ans) cls += " correct";
+      else if(j === a) cls += " wrong";
+    }
+    if(o.indexOf("\n") >= 0) cls += " codeopt";
+    opts += '<button class="' + cls + '" data-n="' + d.n + '" data-opt="' + j + '">' +
+            '<span class="ol">' + LET[j] + '</span><span class="ot">' + esc(o) + '</span></button>';
+  });
+  let body = "";
+  if(d.code){
+    const isAscii = d.code.indexOf("\n") >= 0 && /[─│]/.test(d.code);
+    body += '<pre class="' + (isAscii ? "ascii" : "code") + '">' + esc(d.code) + '</pre>';
+  }
+  body += vizHTML(d.viz);
+  let fb = "";
+  if(answered){
+    fb = (a === d.ans)
+      ? '<div class="fb ok">⭕ 정답! ' + LET[d.ans] + '번이 맞아요.</div>'
+      : '<div class="fb no">❌ 오답 — 정답은 ' + LET[d.ans] + '번이에요.</div>';
+    fb += '<details class="exp" open><summary>해설</summary><ol>' +
+          d.exp.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join("") + '</ol></details>';
+  }
+  return '<section class="card" data-n="' + d.n + '">' +
+         '<div class="chead"><span class="badge ' + p[1] + '">' + p[0] + '</span>' +
+         '<span class="lv l' + d.lv + '">Lv.' + d.lv + '</span>' +
+         '<span class="num">' + d.n + '번</span></div>' +
+         '<div class="q">' + esc(d.q) + '</div>' + body +
+         '<div class="opts">' + opts + '</div>' + fb + '</section>';
+}
+function stats(){
+  let done = 0, ok = 0, wrong = 0;
+  DATA.forEach(function(d){
+    const a = state.ans[d.n];
+    if(a !== undefined){
+      done++;
+      if(a === d.ans) ok++; else wrong++;
+    }
+  });
+  const pct = Math.round(done / DATA.length * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("barTxt").textContent = done + " / " + DATA.length + " (" + pct + "%)";
+  document.getElementById("scoreOk").textContent = ok;
+  document.getElementById("scoreDone").textContent = done;
+  document.getElementById("wrongOnly").classList.toggle("on", state.wrongOnly);
+  return wrong;
+}
+function render(){
+  const list = document.getElementById("list");
+  let items = DATA.filter(function(d){ return state.part === "all" || d.part === state.part; });
+  if(state.wrongOnly){
+    items = items.filter(function(d){ return state.wrongIds.indexOf(d.n) >= 0; });
+  }
+  list.innerHTML = items.length ? items.map(cardHTML).join("")
+    : '<div class="empty">' + (state.wrongOnly ? '틀린 문제가 없어요. <br>전체 문제로 돌아가 새로 풀어 보세요.' : '이 단원에 문제가 없어요.') + '</div>';
+  stats();
+}
+
+document.getElementById("partChips").addEventListener("click", function(e){
+  const b = e.target.closest(".chip"); if(!b) return;
+  state.part = b.dataset.part;
+  document.querySelectorAll("#partChips .chip").forEach(function(c){ c.classList.toggle("on", c === b); });
+  render();
+});
+
+document.getElementById("list").addEventListener("click", function(e){
+  const b = e.target.closest("button.opt"); if(!b) return;
+  const n = Number(b.dataset.n), o = Number(b.dataset.opt);
+  if(state.ans[n] !== undefined) return;
+  state.ans[n] = o;
+  save();
+  const d = DATA.find(function(x){ return x.n === n; });
+  const card = b.closest(".card");
+  if(card && d) card.outerHTML = cardHTML(d);
+  stats();
+});
+
+document.getElementById("wrongOnly").addEventListener("click", function(){
+  if(!state.wrongOnly){
+    const ids = [];
+    DATA.forEach(function(d){
+      const a = state.ans[d.n];
+      if(a !== undefined && a !== d.ans) ids.push(d.n);
+    });
+    if(ids.length === 0){ alert("아직 틀린 문제가 없어요. 먼저 문제를 풀어 보세요!"); return; }
+    state.wrongIds = ids;
+    ids.forEach(function(n){ delete state.ans[n]; });
+    state.wrongOnly = true;
+    save();
+  }else{
+    state.wrongOnly = false;
+    state.wrongIds = [];
+  }
+  render();
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+document.getElementById("reset").addEventListener("click", function(){
+  if(!confirm("푼 기록을 모두 지울까요?")) return;
+  state.ans = {}; state.wrongOnly = false; state.wrongIds = [];
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
