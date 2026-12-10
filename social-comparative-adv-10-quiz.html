@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>비교우위·절대우위 킬러 10제</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2130; --sub:#6b7488; --line:#e4e8f1;
+    --accent:#3b5bdb; --accent2:#eaefff;
+    --ok:#12a05c; --okbg:#e9f9f0; --no:#e03131; --nobg:#fdecec;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding:16px 13px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+    line-height:1.6;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:2px 0 6px;letter-spacing:-.7px;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{font-size:12.5px;color:var(--sub);margin:0 0 14px;line-height:1.55}
+
+  .panel{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    margin:0 -13px 11px; padding:9px 13px 8px; border-bottom:1px solid rgba(27,33,48,.07);
+  }
+  .barWrap{display:flex;align-items:center;gap:8px;margin:2px 0 7px}
+  .bar{flex:1;height:8px;border-radius:99px;background:#e3e8f2;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3b5bdb,#12a05c);transition:width .25s}
+  .barTxt{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tools{display:flex;align-items:center;gap:6px}
+  .switch{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:11.5px;font-weight:800;color:#4a5170;background:#fff;border:1.4px solid var(--line);
+    border-radius:999px;padding:7px 11px;line-height:1.2;
+  }
+  .switch.on{color:#1e51c0;border-color:#c3d0f7;background:#eef3ff}
+  .tools .reset{font-family:inherit;font-size:11px;font-weight:700;color:var(--sub);background:none;border:0;padding:7px 2px}
+  .score{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .score b{color:var(--accent);font-size:13px}
+
+  .card{background:var(--card);border-radius:16px;padding:14px 14px 15px;margin-bottom:12px;box-shadow:0 1px 10px rgba(27,33,48,.06)}
+  .chead{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+  .tag{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:3px 7px;letter-spacing:-.2px;background:var(--accent)}
+  .lv{font-size:10.5px;font-weight:800;border-radius:6px;padding:3px 7px;background:#fff2e9;color:#b34700}
+  .num{margin-left:auto;font-size:11.5px;font-weight:800;color:#9aa2b5;font-variant-numeric:tabular-nums}
+
+  .q{font-size:14.6px;font-weight:700;line-height:1.66;letter-spacing:-.35px;word-break:keep-all;margin:0 0 11px}
+  .q b{font-weight:800;color:#1e51c0}
+
+  /* ── 표 ── */
+  .tbl{
+    position:relative;background:#f8fafd;border:1px solid #dfe5f1;border-radius:12px;
+    padding:9px 9px 9px;margin:0 0 12px;
+  }
+  .tblCap{
+    display:flex;align-items:baseline;gap:6px;justify-content:space-between;
+    font-size:10.8px;font-weight:800;color:#6b7488;margin:0 2px 6px;letter-spacing:-.2px;
+  }
+  .tblCap .u{color:#8a7433;background:#fffdf6;border:1px solid #efe6cf;border-radius:6px;padding:1px 6px;font-weight:800}
+  table.qT{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+  table.qT th,table.qT td{
+    text-align:center;padding:8px 4px;font-size:13.4px;letter-spacing:-.2px;
+  }
+  table.qT thead th{
+    font-size:11.5px;font-weight:800;color:#5a6480;background:#eef2fa;
+    border-bottom:1px solid #d8e0ef;
+  }
+  table.qT thead th:first-child{border-top-left-radius:8px}
+  table.qT thead th:last-child{border-top-right-radius:8px}
+  table.qT tbody th{font-weight:800;color:#39415a;background:#f2f5fb;font-size:12.6px;width:26%}
+  table.qT tbody td{font-weight:800;color:#1b2130;background:#fff}
+  table.qT tbody tr:first-child td,table.qT tbody tr:first-child th{border-top:1px solid #e3e9f4}
+  table.qT tbody th,table.qT tbody td{border-bottom:1px solid #e8edf7}
+  table.qT tbody tr:last-child th{border-bottom-left-radius:8px}
+  table.qT tbody tr:last-child td:last-child{border-bottom-right-radius:8px}
+  table.qT tbody tr:last-child th,table.qT tbody tr:last-child td{border-bottom:1px solid #e3e9f4}
+  table.qT td.hi{color:#b34700;background:#fff8ec;font-weight:900;font-size:15px}
+  .tblNote{font-size:10.8px;color:#8f97a8;margin:7px 2px 0;letter-spacing:-.2px}
+
+  .caution{
+    background:#fff8ec;border:1px solid #f0dcb4;border-radius:11px;padding:9px 11px;margin:0 0 11px;
+    font-size:12.4px;line-height:1.6;color:#8a5a10;letter-spacing:-.2px;word-break:keep-all;font-weight:700;
+  }
+  .caution b{color:#b34700}
+
+  .bogi{background:#fffdf6;border:1px solid #efe6cf;border-radius:12px;padding:11px 12px 5px;margin:0 0 12px}
+  .bogiTitle{font-size:11px;font-weight:800;color:#8a7433;margin-bottom:7px;letter-spacing:.5px}
+  .bi{display:flex;gap:8px;margin-bottom:8px}
+  .bk{flex:0 0 auto;font-size:13px;font-weight:800;color:#8a7433}
+  .bt{flex:1;font-size:13.1px;line-height:1.66;color:#2b3244;letter-spacing:-.2px;word-break:keep-all}
+
+  .opts{display:grid;gap:7px}
+  .opts.combo{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+  .opt{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;
+    font-family:inherit;text-align:center;
+    background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 5px;color:#2b3244;
+    transition:border-color .12s,background .12s;
+  }
+  .opt:active{background:#f7f9fe}
+  .ol{font-size:11px;font-weight:800;color:#8790a6;line-height:1.2}
+  .ot{font-size:13.4px;font-weight:800;letter-spacing:-.2px;line-height:1.35;white-space:nowrap}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.correct .ol{color:var(--ok)}
+  .opt.wrong{border-color:var(--no);background:var(--nobg)}
+  .opt.wrong .ol{color:var(--no)}
+  .opt.dim{opacity:.55}
+
+  .fb{margin-top:11px;font-size:13.4px;font-weight:800;letter-spacing:-.2px;border-radius:10px;padding:9px 11px}
+  .fb.ok{color:#0b7a46;background:var(--okbg)}
+  .fb.no{color:#b02525;background:var(--nobg)}
+
+  .exp{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .expHead{font-size:12.5px;font-weight:800;color:#39415a;margin-bottom:8px}
+  .ansTag{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px}
+
+  .why{list-style:none;margin:0;padding:0}
+  .why li{display:flex;gap:7px;font-size:12.8px;line-height:1.66;color:#3c445a;letter-spacing:-.2px;word-break:keep-all;margin-bottom:8px}
+  .mk{flex:0 0 auto;font-weight:900;font-size:12px;line-height:1.72}
+  .why li.ok .mk{color:var(--ok)} .why li.no .mk{color:var(--no)}
+  .wl{flex:0 0 auto;font-weight:800;color:#8790a6;font-size:12.5px}
+  .wt{flex:1}
+  .wt b{color:#1e51c0}
+
+  .mini{margin-top:11px;background:#f8fafd;border:1px solid var(--line);border-radius:11px;padding:10px 11px}
+  .miniTitle{font-size:11.5px;font-weight:800;color:#39415a;margin-bottom:7px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .miniTitle span{font-size:10.2px;font-weight:700;color:#9aa2b5}
+  table.miniT{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;table-layout:fixed}
+  table.miniT th,table.miniT td{border-bottom:1px solid #e9edf6;padding:6px 3px;text-align:center;color:#3c445a;letter-spacing:-.2px}
+  table.miniT th{font-size:10.6px;color:#6b7488;font-weight:800}
+  table.miniT td:first-child,table.miniT th:first-child{text-align:left;font-weight:800;color:#39415a;font-size:11.4px;width:33%}
+  table.miniT tr:last-child td{border-bottom:0}
+  table.miniT td b{color:#1e51c0}
+  .calcFoot{font-size:11.4px;line-height:1.6;color:#4a5170;margin:7px 0 0;letter-spacing:-.2px;word-break:keep-all}
+  .calcFoot b{color:#b34700}
+
+  .tip{margin-top:10px;background:#fffdf6;border:1px solid #efe6cf;border-radius:11px;padding:9px 11px;font-size:12.2px;line-height:1.62;color:#6b5a2c;letter-spacing:-.2px;word-break:keep-all}
+  .tip b{color:#8a5a10}
+
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;color:var(--sub);font-size:13px;line-height:1.7}
+  .foot{text-align:center;font-size:11px;color:#9aa2b5;line-height:1.7;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>비교우위 · 절대우위 <em>킬러 10제</em></h1>
+  <p class="sub">고1 통합사회 · 국제 거래와 비교우위 심화 세트<br>선지를 누르면 바로 채점되고, 보기 ㄱ~ㄹ 판정과 계산 흐름이 한 번에 열립니다.</p>
+
+  <div class="panel">
+    <div class="barWrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="barTxt" id="barTxt">0 / 10 (0%)</span>
+    </div>
+    <div class="tools">
+      <button class="switch" id="wrongOnly">틀린 문제만 다시 풀기</button>
+      <button class="reset" id="reset">전체 초기화</button>
+      <span class="score">정답 <b id="scoreOk">0</b> / 푼 <b id="scoreDone">0</b></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">진행 상황은 이 기기에 자동 저장됩니다.</p>
+</div>
+
+<script>
+var KEY = "social-comparative-adv-10-quiz-v1";
+var NUM = ["①", "②", "③", "④", "⑤"];
+
+var DATA = [
+{
+  n: 1,
+  tag: "특화 · 1:1 교환",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "60", y: "30"}, {k: "B국", x: "15", y: "30"}],
+  q: "A국과 B국에서 X재, Y재 각 1단위 생산에 필요한 노동 투입시간은 아래 표와 같다. 가용 노동시간은 각 540시간이며 교역 전 양국은 X재와 Y재를 동일한 수량씩 생산·소비한다. 자유 무역 후 각 비교우위 재화에 특화하여 X재와 Y재를 1대 1로 교환하며, 이때 A국이 소비하는 X재와 Y재 수량은 동일하다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "교역 이전 A국의 재화 소비량은 각각 6단위씩이다."},
+    {k: "ㄴ", t: "교역 이후 A국의 Y재 소비량은 교역 이전보다 3단위 증가한다."},
+    {k: "ㄷ", t: "교역 이후 B국의 재화 수출량은 B국의 해당 재화 최대 생산 가능량의 25%이다."},
+    {k: "ㄹ", t: "교역 이후 A국의 소비 조합을 자국에서 생산하려면 가용 노동시간보다 360시간이 더 필요하다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄴ, ㄷ", "ㄴ, ㄷ, ㄹ"],
+  ans: 3,
+  why: [
+    {k: "ㄱ", ok: true, t: "A국은 540시간으로 X재 9단위(540÷60) 또는 Y재 18단위(540÷30)를 만들 수 있습니다. 같은 수량씩 만들면 6단위씩이고, 6×60+6×30=540시간으로 가용 시간을 꼭 맞게 씁니다."},
+    {k: "ㄴ", ok: true, t: "A국은 Y재에 특화해 18단위를 생산합니다. 1:1 교환에서 Y재 9단위를 수출하고 X재 9단위를 받으면 소비는 (9, 9)가 되어 Y재는 6→9단위, 3단위 늘어납니다."},
+    {k: "ㄷ", ok: true, t: "B국은 X재에 특화해 36단위(540÷15)를 생산하고 그중 9단위를 수출합니다. 9÷36=25%로 최대 생산 가능량의 25%입니다."},
+    {k: "ㄹ", ok: false, t: "A국의 (9, 9)를 자국에서 만들면 9×60+9×30=810시간이 필요합니다. 540시간보다 <b>270시간</b>이 더 필요하므로 360시간이 아닙니다. 여기서 A국의 노동 1시간당 Y재 0.5단위라는 기회비용이 드러납니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(6, 6)", b: "(12, 12)"},
+      {k: "특화 후 생산", a: "Y 18", b: "X 36"},
+      {k: "교역 후 소비", a: "(9, 9)", b: "(27, 9)"}
+    ],
+    foot: "A국이 Y재 9단위를 수출하고 X재 9단위를 수입합니다."
+  },
+  tip: "1:1 교환에서 <b>양국이 함께 이익</b>을 보려면 교환비가 두 나라의 기회비용 <b>사이</b>에 있어야 합니다. A국 Y재의 기회비용 0.5X, B국 Y재의 기회비용 2X → 1X가 그 사이에 있으니 둘 다 이득입니다."
+},
+{
+  n: 2,
+  tag: "가용 시간이 다를 때",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "20", y: "60"}, {k: "B국", x: "60", y: "30"}],
+  q: "가용 노동시간이 A국은 480시간, B국은 540시간이다. 재화 1단위 생산에 필요한 노동시간은 아래 표와 같다. 교역 전 양국은 가용 시간을 모두 써서 X재와 Y재를 같은 수량씩 소비한다. 특화 후 X재와 Y재를 1대 1로 교환하며, 교역 후 B국이 소비하는 X재와 Y재 수량은 동일하다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "교역 이전 A국의 X재 소비량은 B국의 X재 소비량보다 적다."},
+    {k: "ㄴ", t: "교역 이후 A국은 X재를, B국은 Y재를 특화하여 생산한다."},
+    {k: "ㄷ", t: "교역 이후 A국의 X재 소비량은 교역 이전보다 9단위 증가한다."},
+    {k: "ㄹ", t: "교역 이후 B국의 소비 조합을 자국에서 생산하려면 가용 노동시간의 1.5배가 필요하다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+  ans: 4,
+  why: [
+    {k: "ㄱ", ok: false, t: "교역 전 A국은 480÷(20+60)=6단위씩, B국은 540÷(60+30)=6단위씩 소비합니다. 두 나라가 <b>같으므로</b> A국이 적지 않습니다. 가용 시간이 달라도 같은 수량이 나오는 것이 함정입니다."},
+    {k: "ㄴ", ok: true, t: "A국은 X재 1단위에 Y재 1/3(20÷60)을 포기하고, B국은 Y재 1단위에 X재 1/2(30÷60)을 포기합니다. X재는 A국, Y재는 B국이 비교우위입니다."},
+    {k: "ㄷ", ok: true, t: "특화 후 A국은 X재 24단위, B국은 Y재 18단위를 생산합니다. B국이 (9, 9)를 소비하도록 1:1로 9단위를 교환하면 A국은 X재 24−9=15단위를 갖게 되어 6→15단위, 9단위 늘어납니다."},
+    {k: "ㄹ", ok: true, t: "B국의 (9, 9)를 자국에서 만들면 9×60+9×30=810시간이 필요합니다. 810=540×1.5이므로 가용 노동시간의 1.5배가 맞습니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(6, 6)", b: "(6, 6)"},
+      {k: "특화 후 생산", a: "X 24", b: "Y 18"},
+      {k: "교역 후 소비", a: "(15, 9)", b: "(9, 9)"}
+    ],
+    foot: "B국이 Y재 9단위를 수출하고 X재 9단위를 수입합니다."
+  },
+  tip: "가용 시간이 다르면 <b>절대 생산량</b>은 달라지지만, 같은 수량씩 소비할 때의 <b>교역 전 소비</b>는 우연히 같을 수 있습니다. ㄱ처럼 ‘적다/많다’를 묻는 선지는 반드시 나눠서 계산합니다."
+},
+{
+  n: 3,
+  tag: "최대 생산량 표",
+  caution: "이 표는 재화 1단위 생산에 필요한 <b>투입시간이 아니라</b>, 1개월 동안 자원을 모두 넣었을 때의 <b>최대 생산 가능량</b>입니다.",
+  unit: "(1개월 최대 생산량, 단위: 단위)",
+  rows: [{k: "갑국", x: "40", y: "80"}, {k: "을국", x: "60", y: "30"}],
+  q: "갑국과 을국이 1개월 동안 자원을 모두 투입해 생산할 수 있는 최대 생산 가능량은 아래 표와 같다. 교역 전 양국은 자원의 절반씩을 두 재화에 나누어 투입했고, 특화 후 X재와 Y재를 1대 1로 교환하며 갑국이 Y재 30단위를 수출했다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "갑국은 Y재에, 을국은 X재에 비교우위가 있다."},
+    {k: "ㄴ", t: "교역 이전 을국의 Y재 소비량은 30단위이다."},
+    {k: "ㄷ", t: "교역 이후 을국은 교역 이전보다 Y재를 15단위 더 소비한다."},
+    {k: "ㄹ", t: "X재 1단위와 Y재 2.5단위를 교환해도 양국 모두 교역의 이익을 얻는다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄷ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+  ans: 1,
+  why: [
+    {k: "ㄱ", ok: true, t: "최대 생산량 표에서는 <b>반대 재화의 최대량을 나눠</b> 기회비용을 구합니다. 갑국은 X재 1단위에 Y재 2단위(80÷40), 을국은 X재 1단위에 Y재 0.5단위(30÷60)를 포기합니다. 갑국은 Y재, 을국은 X재에 비교우위입니다."},
+    {k: "ㄴ", ok: false, t: "을국은 자원의 절반을 넣어 X재 30단위, Y재 15단위를 만듭니다. Y재 소비는 15단위이므로 30단위가 아닙니다."},
+    {k: "ㄷ", ok: true, t: "을국은 X재 60단위를 생산해 30단위를 수출하고, 1:1 교환으로 Y재 30단위를 받습니다. 을국의 소비는 (30, 30)이 되어 Y재가 15→30단위, 15단위 늘어납니다."},
+    {k: "ㄹ", ok: false, t: "교환 범위는 두 나라 기회비용 사이인 X재 1단위당 Y재 0.5~2단위입니다. 2.5단위는 갑국의 기회비용 2단위보다 커서 갑국은 직접 생산하는 편이 낫습니다. 양국이 함께 이익을 보는 교환비가 아닙니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(20, 40)", b: "(30, 15)"},
+      {k: "특화 후 생산", a: "Y 80", b: "X 60"},
+      {k: "교역 후 소비", a: "(30, 50)", b: "(30, 30)"}
+    ],
+    foot: "갑국이 Y재 30단위를 수출하고 X재 30단위를 수입합니다."
+  },
+  tip: "표가 <b>투입시간</b>이면 ‘한 재화 시간÷다른 재화 시간’, <b>최대 생산량</b>이면 ‘반대 재화 최대량÷그 재화 최대량’입니다. 문제 첫 줄에서 어느 쪽인지 먼저 확인하세요."
+},
+{
+  n: 4,
+  tag: "교환비 1:1이 아닐 때",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "30", y: "90"}, {k: "B국", x: "90", y: "30"}],
+  q: "재화 1단위 생산에 필요한 노동시간은 아래 표와 같으며 가용 시간은 각 720시간이다. 교역 전 양국은 두 재화를 같은 수량씩 소비한다. 특화 후 X재 1단위와 Y재 2단위 비율로 교환하며 A국이 X재 8단위를 수출했다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "교역 이전 A국과 B국의 Y재 소비량 합은 24단위이다."},
+    {k: "ㄴ", t: "교역 이후 A국은 X재와 Y재를 각각 16단위씩 소비한다."},
+    {k: "ㄷ", t: "교역 이후 B국의 Y재 수출량은 B국 최대 생산 가능량의 50%이다."},
+    {k: "ㄹ", t: "교역 이후 A국의 소비 조합을 자국에서 생산하려면 1,200시간이 더 필요하다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄴ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+  ans: 2,
+  why: [
+    {k: "ㄱ", ok: false, t: "A국은 720÷(30+90)=6단위씩, B국도 720÷(90+30)=6단위씩 소비합니다. Y재 소비량의 합은 6+6=<b>12단위</b>이므로 24단위가 아닙니다."},
+    {k: "ㄴ", ok: true, t: "특화 후 A국은 X재 24단위, B국은 Y재 24단위를 생산합니다. A국이 X재 8단위를 수출하면 X재 1단위당 Y재 2단위이므로 Y재 16단위를 받습니다. A국의 소비는 (24−8, 16)=(16, 16)입니다."},
+    {k: "ㄷ", ok: false, t: "B국은 Y재 24단위 중 16단위를 수출합니다. 16÷24=66.7%이므로 50%가 아닙니다."},
+    {k: "ㄹ", ok: true, t: "A국의 (16, 16)을 자국에서 만들면 16×30+16×90=1,920시간이 필요합니다. 가용 시간 720시간보다 1,200시간이 더 필요합니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(6, 6)", b: "(6, 6)"},
+      {k: "특화 후 생산", a: "X 24", b: "Y 24"},
+      {k: "교역 후 소비", a: "(16, 16)", b: "(8, 8)"}
+    ],
+    foot: "A국이 X재 8단위를 수출하고 Y재 16단위를 수입합니다."
+  },
+  tip: "교환비가 1:1이 아니면 <b>수출량×교환비</b>로 받는 양이 달라집니다. A국이 (16, 16)을 얻는지, B국이 (8, 8)로 줄어드는지까지 확인해야 ㄴ과 ㄷ이 갈립니다."
+},
+{
+  n: 5,
+  tag: "미지수 ⓐ · 조건 추론",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "40", y: "20"}, {k: "B국", x: "10", y: "ⓐ", hi: true}],
+  q: "재화 1단위 생산에 필요한 노동시간은 아래 표와 같으며 가용 시간은 각 600시간이다. 특화 후 X재와 Y재를 1대 1로 교환하여 양국 모두 교역의 이익을 얻었고, A국은 Y재에 특화해 두 재화를 같은 수량씩 소비하고, B국은 X재를 45단위 소비한다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "ⓐ는 10보다 커야 한다."},
+    {k: "ㄴ", t: "ⓐ가 20이라면 교역 이전 B국의 Y재 소비량은 A국의 Y재 소비량의 2배이다."},
+    {k: "ㄷ", t: "ⓐ가 20일 때 A국의 X재 1단위 생산 시간이 10시간으로 줄어들면 A국은 X재에 비교우위를 갖는다."},
+    {k: "ㄹ", t: "ⓐ가 20일 때 교역 이후 B국의 Y재 소비량은 교역 이전보다 증가한다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄴ, ㄷ", "ㄴ, ㄷ, ㄹ"],
+  ans: 0,
+  why: [
+    {k: "ㄱ", ok: true, t: "B국이 X재를 수출하고 1:1로 교환해 이익을 얻으려면, 자국에서 Y재를 만들 때의 기회비용보다 적게 주고받아야 합니다. B국의 X재 1단위 기회비용은 노동 10시간÷ⓐ시간=10/ⓐ이므로 1보다 작아야 하고, 따라서 <b>ⓐ>10</b>입니다."},
+    {k: "ㄴ", ok: true, t: "ⓐ=20이면 B국은 600÷(10+20)=20단위씩, A국은 600÷(40+20)=10단위씩 소비합니다. B국의 Y재 소비 20단위는 A국의 10단위의 2배입니다."},
+    {k: "ㄷ", ok: false, t: "A국의 X재 시간이 10시간이 되면 A국의 X재 기회비용은 10÷20=0.5Y가 됩니다. B국도 10÷20=0.5Y로 <b>같아져</b> A국만의 비교우위가 성립하지 않습니다."},
+    {k: "ㄹ", ok: false, t: "B국은 X재 60단위를 생산해 15단위를 수출하고 Y재 15단위를 받습니다. B국의 Y재 소비는 20→15단위로 <b>감소</b>합니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(10, 10)", b: "(20, 20)"},
+      {k: "특화 후 생산", a: "Y 30", b: "X 60"},
+      {k: "교역 후 소비", a: "(15, 15)", b: "(45, 15)"}
+    ],
+    foot: "ⓐ=20일 때 A국이 Y재 15단위를 수출하고 X재 15단위를 수입합니다."
+  },
+  tip: "미지수 문제는 <b>주어진 결과를 식으로</b> 바꿉니다. ‘A국이 같은 수량씩 소비’ → Y재 30단위를 15:15로 나눔, ‘B국이 X재 45단위 소비’ → 60−45=15단위 수출. 여기서 교환량 15가 먼저 확정됩니다."
+},
+{
+  n: 6,
+  tag: "X 2 : Y 3 교환",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "120", y: "60"}, {k: "B국", x: "30", y: "60"}],
+  q: "재화 1단위 생산에 필요한 노동시간은 아래 표와 같으며 가용 시간은 각 900시간이다. 교역 전 양국은 두 재화를 같은 수량씩 소비한다. 특화 후 X재 2단위와 Y재 3단위 비율로 교환하며 B국이 X재 6단위를 수출했다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "교역 이전 A국은 X재와 Y재를 각각 5단위씩 소비한다."},
+    {k: "ㄴ", t: "교역 이후 양국 모두 교역 이전보다 X재와 Y재 소비량이 각각 증가한다."},
+    {k: "ㄷ", t: "교역 이후 A국의 X재 소비량은 교역 이전보다 20% 증가한다."},
+    {k: "ㄹ", t: "교역 이후 B국의 소비 조합을 자국에서 생산하려면 가용 시간보다 360시간이 더 필요하다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄷ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+  ans: 3,
+  why: [
+    {k: "ㄱ", ok: true, t: "A국은 900÷(120+60)=5단위씩 소비합니다. 5×120+5×60=900시간으로 가용 시간을 모두 씁니다."},
+    {k: "ㄴ", ok: false, t: "B국은 X재 30단위를 생산해 6단위를 수출하고 Y재 9단위를 받습니다. B국의 Y재 소비는 10→9단위로 <b>줄어듭니다</b>. 양국 모두 늘어난다고 할 수 없습니다."},
+    {k: "ㄷ", ok: true, t: "A국은 X재 6단위, Y재 6단위를 소비합니다(15−9=6). X재는 5→6단위이므로 1/5=<b>20% 증가</b>입니다."},
+    {k: "ㄹ", ok: true, t: "B국의 (24, 9)를 자국에서 만들면 24×30+9×60=720+540=1,260시간이 필요합니다. 1,260−900=<b>360시간</b>이 더 필요합니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(5, 5)", b: "(10, 10)"},
+      {k: "특화 후 생산", a: "Y 15", b: "X 30"},
+      {k: "교역 후 소비", a: "(6, 6)", b: "(24, 9)"}
+    ],
+    foot: "B국이 X재 6단위를 수출하고 Y재 9단위를 수입합니다."
+  },
+  tip: "‘양국 모두 각각 증가’는 가장 자주 틀리는 선지입니다. 특화하지 않은 재화를 수입으로 채우는 나라는 <b>한쪽이 줄어드는</b> 경우가 많으니 두 나라를 다 계산하세요."
+},
+{
+  n: 7,
+  tag: "1 : 2 소비 비율",
+  unit: "(최대 생산 가능량, 단위: 단위)",
+  rows: [{k: "갑국", x: "30", y: "60"}, {k: "을국", x: "80", y: "40"}],
+  q: "최대 생산 가능량은 아래 표와 같다. 교역 전 양국은 두 재화에 자원을 절반씩 투입해 소비했다. 특화 후 X재와 Y재를 1대 1로 교환하며 갑국은 교역 후 X재와 Y재를 1대 2 비율로 소비한다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "교역 이후 갑국은 Y재 20단위를 수출한다."},
+    {k: "ㄴ", t: "교역 이후 을국은 X재 40단위를 소비한다."},
+    {k: "ㄷ", t: "을국은 X재와 Y재 모두에서 절대우위가 있다."},
+    {k: "ㄹ", t: "교역 이후 을국의 Y재 소비량은 교역 이전과 같다."}
+  ],
+  opts: ["ㄱ, ㄷ", "ㄱ, ㄹ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄹ", "ㄴ, ㄷ, ㄹ"],
+  ans: 1,
+  why: [
+    {k: "ㄱ", ok: true, t: "갑국은 Y재에 특화해 60단위를 생산하고, 1:1 교환에서 Y재 20단위를 내주고 X재 20단위를 받습니다. 갑국의 소비는 (20, 40)으로 X재:Y재가 1:2가 됩니다. 수출량은 Y재 20단위입니다."},
+    {k: "ㄴ", ok: false, t: "을국은 X재 80단위를 생산해 20단위를 수출합니다. 을국의 X재 소비는 <b>60단위</b>이므로 40단위가 아닙니다."},
+    {k: "ㄷ", ok: false, t: "X재는 을국(80>30)이, Y재는 갑국(60>40)이 최대 생산량이 많습니다. 을국이 두 재화 모두에서 절대우위를 갖지는 않습니다."},
+    {k: "ㄹ", ok: true, t: "을국은 교역 전 Y재 20단위(40의 절반)를 소비했고, 교역 후에도 Y재 20단위를 소비합니다. 수입한 20단위가 그대로 교역 전 수준을 지켜 줍니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(15, 30)", b: "(40, 20)"},
+      {k: "특화 후 생산", a: "Y 60", b: "X 80"},
+      {k: "교역 후 소비", a: "(20, 40)", b: "(60, 20)"}
+    ],
+    foot: "갑국이 Y재 20단위를 수출하고 X재 20단위를 수입합니다."
+  },
+  tip: "‘1대 2 비율로 소비’는 <b>X재:Y재 = 1:2</b>라는 뜻입니다. 갑국의 총소비량이 60단위로 고정되어 있으니 20:40으로 바로 나뉩니다."
+},
+{
+  n: 8,
+  tag: "양국 소비 조합 비교",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "20", y: "40"}, {k: "B국", x: "60", y: "30"}],
+  q: "재화 1단위 생산에 필요한 노동시간은 아래 표와 같으며 가용 시간은 각 360시간이다. 교역 전 양국은 두 재화를 같은 수량씩 소비한다. 특화 후 X재와 Y재를 1대 1로 교환하며 B국이 소비하는 X재와 Y재 수량은 동일하다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "교역 이전 A국의 X재 소비량은 B국의 Y재 소비량보다 2단위 많다."},
+    {k: "ㄴ", t: "교역 이후 A국은 X재 12단위, Y재 6단위를 소비한다."},
+    {k: "ㄷ", t: "교역 이후 A국의 소비 조합을 자국에서 생산하는 데 필요한 시간은 B국보다 많다."},
+    {k: "ㄹ", t: "교역 이후 B국의 재화 수출량은 B국 최대 생산 가능량의 50%이다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄴ, ㄷ", "ㄷ, ㄹ", "ㄱ, ㄷ, ㄹ", "ㄱ, ㄴ, ㄹ"],
+  ans: 4,
+  why: [
+    {k: "ㄱ", ok: true, t: "A국은 360÷(20+40)=6단위씩, B국은 360÷(60+30)=4단위씩 소비합니다. A국의 X재 6단위는 B국의 Y재 4단위보다 2단위 많습니다."},
+    {k: "ㄴ", ok: true, t: "특화 후 A국은 X재 18단위, B국은 Y재 12단위를 생산합니다. B국이 (6, 6)을 소비하도록 6단위를 교환하면 A국은 X재 18−6=12단위, Y재 6단위를 소비합니다."},
+    {k: "ㄷ", ok: false, t: "A국의 (12, 6)은 12×20+6×40=480시간, B국의 (6, 6)은 6×60+6×30=540시간입니다. A국이 <b>더 적게</b> 필요합니다."},
+    {k: "ㄹ", ok: true, t: "B국은 Y재 12단위 중 6단위를 수출합니다. 6÷12=50%로 최대 생산 가능량의 절반입니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(6, 6)", b: "(4, 4)"},
+      {k: "특화 후 생산", a: "X 18", b: "Y 12"},
+      {k: "교역 후 소비", a: "(12, 6)", b: "(6, 6)"}
+    ],
+    foot: "B국이 Y재 6단위를 수출하고 X재 6단위를 수입합니다."
+  },
+  tip: "‘자국에서 생산하는 데 필요한 시간’은 <b>교역 후 소비량 × 투입시간</b>으로 각각 따로 계산합니다. 비교우위가 있는 쪽이 늘 더 적게 드는 것은 아니므로 숫자로 확인하세요."
+},
+{
+  n: 9,
+  tag: "절대우위 vs 비교우위",
+  unit: "(단위: 시간)",
+  rows: [{k: "갑국", x: "10", y: "20"}, {k: "을국", x: "40", y: "40"}],
+  q: "재화 1단위 생산에 필요한 노동시간은 아래 표와 같으며 가용 시간은 각 480시간이다. 교역 전 양국은 두 재화를 같은 수량씩 소비한다. 특화 후 X재 4단위와 Y재 3단위 비율로 교환하며 을국이 Y재 6단위를 수출했다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "을국은 어떤 재화에서도 비교우위를 갖지 못한다."},
+    {k: "ㄴ", t: "교역 이후 을국의 X재 소비량은 교역 이전보다 2단위 증가한다."},
+    {k: "ㄷ", t: "교역 이후 갑국은 Y재를 교역 이전보다 적게 소비한다."},
+    {k: "ㄹ", t: "교역 이후 을국의 소비 조합을 자국에서 생산하려면 160시간이 더 필요하다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄷ", "ㄴ, ㄹ", "ㄷ, ㄹ"],
+  ans: 2,
+  why: [
+    {k: "ㄱ", ok: false, t: "절대우위는 갑국이 둘 다 갖지만(10<40, 20<40), 비교우위는 다릅니다. 갑국의 Y재 기회비용은 2X, 을국의 Y재 기회비용은 1X이므로 <b>을국은 Y재에 비교우위</b>가 있습니다."},
+    {k: "ㄴ", ok: true, t: "을국은 Y재 12단위를 생산해 6단위를 수출하고 X재 8단위를 받습니다(4:3 비율). 을국의 X재 소비는 6→8단위, 2단위 증가합니다."},
+    {k: "ㄷ", ok: true, t: "갑국은 X재 48단위를 생산해 8단위를 수출하고 Y재 6단위를 받습니다. 갑국의 Y재 소비는 16→6단위로 크게 줄어듭니다."},
+    {k: "ㄹ", ok: false, t: "을국의 (8, 6)을 자국에서 만들면 8×40+6×40=320+240=560시간이 필요합니다. 560−480=<b>80시간</b>이 더 필요하므로 160시간이 아닙니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(16, 16)", b: "(6, 6)"},
+      {k: "특화 후 생산", a: "X 48", b: "Y 12"},
+      {k: "교역 후 소비", a: "(40, 6)", b: "(8, 6)"}
+    ],
+    foot: "을국이 Y재 6단위를 수출하고 X재 8단위를 수입합니다."
+  },
+  tip: "한 나라가 두 재화 모두 절대우위여도 비교우위는 반드시 하나씩 나뉩니다. 둘 다 가진 쪽이 <b>상대적으로 더 유리한</b> 재화만 맡는 것이 특화의 원리입니다."
+},
+{
+  n: 10,
+  tag: "운송 손실",
+  unit: "(단위: 시간)",
+  rows: [{k: "A국", x: "20", y: "60"}, {k: "B국", x: "60", y: "20"}],
+  q: "재화 1단위 생산에 필요한 노동시간은 아래 표와 같으며 가용 시간은 각 480시간이다. 교역 전 양국은 두 재화를 같은 수량씩 소비한다. 특화 후 X재와 Y재를 1대 1로 10단위씩 수출하기로 했으나, 운송 중 수출량의 20%가 소실되어 상대국에는 8단위만 도착한다. 이에 대한 옳은 설명을 <보기>에서 고른 것은?",
+  bogi: [
+    {k: "ㄱ", t: "운송 손실에도 불구하고 A국의 X재·Y재 소비량은 모두 교역 이전보다 증가한다."},
+    {k: "ㄴ", t: "교역 이후 B국의 Y재 소비량은 14단위이다."},
+    {k: "ㄷ", t: "교역 이후 A국의 소비 조합을 자국에서 생산하려면 가용 시간보다 280시간이 더 필요하다."},
+    {k: "ㄹ", t: "만약 운송 손실률이 50%라면 A국의 Y재 소비량은 교역 이전보다 증가한다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄴ, ㄹ", "ㄱ, ㄴ, ㄷ", "ㄴ, ㄷ, ㄹ"],
+  ans: 3,
+  why: [
+    {k: "ㄱ", ok: true, t: "A국은 X재 24단위를 생산해 10단위를 수출하고 14단위를 남기며, Y재 8단위를 받습니다. 소비가 (6, 6)→(14, 8)로 X재와 Y재 <b>모두</b> 늘어납니다."},
+    {k: "ㄴ", ok: true, t: "B국은 Y재 24단위를 생산해 10단위를 수출하고 14단위를 남깁니다. B국의 Y재 소비는 14단위입니다."},
+    {k: "ㄷ", ok: true, t: "A국의 (14, 8)을 자국에서 만들면 14×20+8×60=280+480=760시간이 필요합니다. 가용 시간 480시간보다 <b>280시간</b>이 더 필요합니다."},
+    {k: "ㄹ", ok: false, t: "손실률 50%이면 10단위 중 5단위만 도착합니다. A국의 Y재 소비는 6→<b>5단위</b>로 오히려 줄어듭니다."}
+  ],
+  calc: {
+    rows: [
+      {k: "교역 전 소비", a: "(6, 6)", b: "(6, 6)"},
+      {k: "특화 후 생산", a: "X 24", b: "Y 24"},
+      {k: "교역 후 소비", a: "(14, 8)", b: "(8, 14)"}
+    ],
+    foot: "10단위를 보내 8단위만 도착합니다. A국이 X재 10단위를 수출하고 Y재 8단위를 받습니다."
+  },
+  tip: "운송 손실은 <b>받는 양만</b> 줄입니다. 보내는 쪽 생산량은 그대로이므로, 손실률이 커지면 특화한 재화는 남고 수입하는 재화만 줄어 소비 조합이 한쪽으로 기웁니다."
+}
+];
+
+var state = { ans: {}, wrongOnly: false, wrongIds: [] };
+try {
+  var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved && typeof saved === "object" && saved.ans) state.ans = saved.ans;
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ ans: state.ans })); } catch (e) {}
+}
+function esc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function rich(t) { return esc(t).replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>"); }
+
+function tableHTML(d) {
+  var h = '<div class="tbl">';
+  h += '<div class="tblCap"><span>재화별 생산 조건</span><span class="u">' + esc(d.unit.replace(/^\(|\)$/g, "")) + '</span></div>';
+  h += '<table class="qT"><thead><tr><th>구분</th><th>X재</th><th>Y재</th></tr></thead><tbody>';
+  d.rows.forEach(function (r) {
+    h += '<tr><th>' + esc(r.k) + '</th>' +
+         '<td>' + esc(r.x) + '</td>' +
+         '<td' + (r.hi ? ' class="hi"' : '') + '>' + esc(r.y) + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  h += '<div class="tblNote">' + esc(d.unit) + '</div>';
+  return h + '</div>';
+}
+function bogiHTML(d) {
+  if (!d.bogi) return "";
+  var h = '<div class="bogi"><div class="bogiTitle">보 기</div>';
+  d.bogi.forEach(function (b) {
+    h += '<div class="bi"><span class="bk">' + b.k + '</span><span class="bt">' + esc(b.t) + '</span></div>';
+  });
+  return h + '</div>';
+}
+function calcHTML(d) {
+  if (!d.calc) return "";
+  var a = d.rows[0].k, b = d.rows[1].k;
+  var h = '<div class="mini"><div class="miniTitle">계산 흐름 <span>(X재, Y재) 단위</span></div>' +
+    '<table class="miniT"><tr><th>구분</th><th>' + esc(a) + '</th><th>' + esc(b) + '</th></tr>';
+  d.calc.rows.forEach(function (r) {
+    h += '<tr><td>' + esc(r.k) + '</td><td>' + esc(r.a) + '</td><td>' + esc(r.b) + '</td></tr>';
+  });
+  h += '</table>';
+  if (d.calc.foot) h += '<p class="calcFoot">' + esc(d.calc.foot) + '</p>';
+  return h + '</div>';
+}
+function cardHTML(d) {
+  var a = state.ans[d.n];
+  var answered = a !== undefined;
+  var h = '<section class="card">';
+  h += '<div class="chead"><span class="tag">' + esc(d.tag) + '</span><span class="lv">킬러</span><span class="num">' + d.n + '번</span></div>';
+  if (d.caution) h += '<div class="caution">⚠ ' + d.caution + '</div>';
+  h += tableHTML(d);
+  h += '<p class="q">' + esc(d.q) + '</p>';
+  h += bogiHTML(d);
+  h += '<div class="opts combo">';
+  d.opts.forEach(function (o, j) {
+    var cls = "opt";
+    if (answered) {
+      if (j === d.ans) cls += " correct";
+      else if (j === a) cls += " wrong";
+      else cls += " dim";
+    }
+    h += '<button class="' + cls + '" data-n="' + d.n + '" data-opt="' + j + '" aria-label="' + NUM[j] + ' ' + esc(o) + '">' +
+         '<span class="ol">' + NUM[j] + '</span><span class="ot">' + esc(o) + '</span></button>';
+  });
+  h += '</div>';
+  if (answered) {
+    if (a === d.ans) h += '<div class="fb ok">⭕ 정답입니다. 정답은 ' + NUM[d.ans] + '번</div>';
+    else h += '<div class="fb no">❌ 오답입니다. 정답은 ' + NUM[d.ans] + '번</div>';
+    h += '<div class="exp"><div class="expHead">해설<span class="ansTag">정답 ' + NUM[d.ans] + ' ' + esc(d.opts[d.ans]) + '</span></div><ul class="why">';
+    d.why.forEach(function (w) {
+      h += '<li class="' + (w.ok ? "ok" : "no") + '"><span class="mk">' + (w.ok ? "✓" : "✗") + '</span>' +
+           '<span class="wl">' + w.k + '</span><span class="wt">' + rich(w.t) + '</span></li>';
+    });
+    h += '</ul>' + calcHTML(d);
+    if (d.tip) h += '<div class="tip">💡 ' + rich(d.tip) + '</div>';
+    h += '</div>';
+  }
+  return h + '</section>';
+}
+function stats() {
+  var done = 0, ok = 0;
+  DATA.forEach(function (d) {
+    var a = state.ans[d.n];
+    if (a !== undefined) {
+      done++;
+      if (a === d.ans) ok++;
+    }
+  });
+  var pct = Math.round(done / DATA.length * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("barTxt").textContent = done + " / " + DATA.length + " (" + pct + "%)";
+  document.getElementById("scoreOk").textContent = ok;
+  document.getElementById("scoreDone").textContent = done;
+  document.getElementById("wrongOnly").classList.toggle("on", state.wrongOnly);
+  document.getElementById("wrongOnly").textContent = state.wrongOnly ? "전체 문제 보기" : "틀린 문제만 다시 풀기";
+}
+function render() {
+  var list = document.getElementById("list");
+  var items = DATA.slice();
+  if (state.wrongOnly) {
+    items = items.filter(function (d) { return state.wrongIds.indexOf(d.n) >= 0; });
+  }
+  list.innerHTML = items.length ? items.map(cardHTML).join("")
+    : '<div class="empty">틀린 문제가 없어요.<br>전체 문제로 돌아가 새로 풀어 보세요.</div>';
+  stats();
+}
+document.getElementById("list").addEventListener("click", function (e) {
+  var b = e.target.closest("button.opt");
+  if (!b) return;
+  var n = Number(b.dataset.n), o = Number(b.dataset.opt);
+  if (state.ans[n] !== undefined) return;
+  state.ans[n] = o;
+  save();
+  var d = null;
+  DATA.forEach(function (x) { if (x.n === n) d = x; });
+  var card = b.closest(".card");
+  if (card && d) card.outerHTML = cardHTML(d);
+  stats();
+});
+document.getElementById("wrongOnly").addEventListener("click", function () {
+  if (!state.wrongOnly) {
+    var ids = [];
+    DATA.forEach(function (d) {
+      var a = state.ans[d.n];
+      if (a !== undefined && a !== d.ans) ids.push(d.n);
+    });
+    if (ids.length === 0) {
+      alert("아직 틀린 문제가 없어요. 먼저 문제를 풀어 보세요!");
+      return;
+    }
+    state.wrongIds = ids;
+    ids.forEach(function (n) { delete state.ans[n]; });
+    state.wrongOnly = true;
+    save();
+  } else {
+    state.wrongOnly = false;
+    state.wrongIds = [];
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("reset").addEventListener("click", function () {
+  if (!confirm("푼 기록을 모두 지울까요?")) return;
+  state.ans = {};
+  state.wrongOnly = false;
+  state.wrongIds = [];
+  save();
+  render();
+});
+render();
+</script>
+</body>
+</html>
