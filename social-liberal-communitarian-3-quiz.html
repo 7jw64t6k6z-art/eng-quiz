@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>통합사회 킬러 3제 · 자유주의와 공동체주의 / 시민 불복종 / 평화와 폭력</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#1b2130; --sub:#6b7488; --line:#e4e8f1;
+    --accent:#3b5bdb; --accent2:#eaefff;
+    --ok:#12a05c; --okbg:#e9f9f0; --no:#e03131; --nobg:#fdecec;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%;
+    padding:16px 13px calc(34px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+    line-height:1.6;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:21px;margin:2px 0 6px;letter-spacing:-.7px;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{font-size:12.5px;color:var(--sub);margin:0 0 14px;line-height:1.55}
+
+  .panel{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,251,.96); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    margin:0 -13px 11px; padding:9px 13px 8px; border-bottom:1px solid rgba(27,33,48,.07);
+  }
+  .barWrap{display:flex;align-items:center;gap:8px;margin:2px 0 7px}
+  .bar{flex:1;height:8px;border-radius:99px;background:#e3e8f2;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3b5bdb,#12a05c);transition:width .25s}
+  .barTxt{font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tools{display:flex;align-items:center;gap:6px}
+  .switch{
+    display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+    font-size:11.5px;font-weight:800;color:#4a5170;background:#fff;border:1.4px solid var(--line);
+    border-radius:999px;padding:7px 11px;line-height:1.2;
+  }
+  .switch.on{color:#1e51c0;border-color:#c3d0f7;background:#eef3ff}
+  .tools .reset{font-family:inherit;font-size:11px;font-weight:700;color:var(--sub);background:none;border:0;padding:7px 2px}
+  .score{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .score b{color:var(--accent);font-size:13px}
+
+  .card{background:var(--card);border-radius:16px;padding:14px 14px 15px;margin-bottom:12px;box-shadow:0 1px 10px rgba(27,33,48,.06)}
+  .chead{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+  .tag{font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:3px 7px;letter-spacing:-.2px;background:var(--accent)}
+  .lv{font-size:10.5px;font-weight:800;border-radius:6px;padding:3px 7px;background:#fff2e9;color:#b34700}
+  .num{margin-left:auto;font-size:11.5px;font-weight:800;color:#9aa2b5;font-variant-numeric:tabular-nums}
+
+  .dialog{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:11px 11px 4px;margin:0 0 12px}
+  .line{display:flex;gap:8px;margin-bottom:9px}
+  .who{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#fff;background:#5c6ac4;border-radius:7px;height:22px;line-height:22px;padding:0 8px}
+  .say{font-size:13.5px;line-height:1.66;color:#2b3244;letter-spacing:-.2px;word-break:keep-all}
+  .case{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:0 0 12px;
+    font-size:13.5px;line-height:1.72;color:#2b3244;letter-spacing:-.2px;word-break:keep-all}
+  .case b{color:#b34700}
+  .case .ul{font-weight:800;color:var(--accent)}
+
+  .q{font-size:15px;font-weight:800;line-height:1.62;letter-spacing:-.35px;word-break:keep-all;margin:0 0 11px}
+
+  .bogi{background:#fffdf6;border:1px solid #efe6cf;border-radius:12px;padding:11px 12px 4px;margin:0 0 12px}
+  .bogiTitle{font-size:11px;font-weight:800;color:#8a7433;margin-bottom:7px;letter-spacing:.5px}
+  .bi{display:flex;gap:8px;margin-bottom:8px}
+  .bk{flex:0 0 auto;font-size:13px;font-weight:800;color:#8a7433}
+  .bt{font-size:13.3px;line-height:1.65;color:#2b3244;letter-spacing:-.2px;word-break:keep-all}
+
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .opt{
+    display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;
+    font-family:inherit;font-size:13.6px;line-height:1.6;letter-spacing:-.25px;word-break:keep-all;
+    background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;color:#2b3244;
+    transition:border-color .12s,background .12s;
+  }
+  .opt:active{background:#f7f9fe}
+  .ol{flex:0 0 auto;font-size:13px;font-weight:800;color:#8790a6}
+  .ot{flex:1}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.correct .ol{color:var(--ok)}
+  .opt.wrong{border-color:var(--no);background:var(--nobg)}
+  .opt.wrong .ol{color:var(--no)}
+  .opt.dim{opacity:.62}
+
+  .fb{margin-top:11px;font-size:13.5px;font-weight:800;letter-spacing:-.2px;border-radius:10px;padding:9px 11px}
+  .fb.ok{color:#0b7a46;background:var(--okbg)}
+  .fb.no{color:#b02525;background:var(--nobg)}
+
+  .exp{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .expHead{font-size:12.5px;font-weight:800;color:#39415a;margin-bottom:8px}
+  .ansTag{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px}
+  .why{list-style:none;margin:0;padding:0}
+  .why li{display:flex;gap:7px;font-size:12.8px;line-height:1.66;color:#3c445a;letter-spacing:-.2px;word-break:keep-all;margin-bottom:7px}
+  .mk{flex:0 0 auto;font-weight:900;font-size:12px;line-height:1.7}
+  .why li.ok .mk{color:var(--ok)} .why li.no .mk{color:var(--no)}
+  .wl{flex:0 0 auto;font-weight:800;color:#8790a6;font-size:12.5px}
+  .wt{flex:1}
+
+  .mini{margin-top:11px;background:#f8fafd;border:1px solid var(--line);border-radius:11px;padding:10px 11px}
+  .miniTitle{font-size:11.5px;font-weight:800;color:#39415a;margin-bottom:6px}
+  table.miniT{width:100%;border-collapse:collapse;font-size:12.2px;font-variant-numeric:tabular-nums}
+  table.miniT th,table.miniT td{border-bottom:1px solid #e9edf6;padding:5px 3px;text-align:center;color:#3c445a}
+  table.miniT th{font-size:11px;color:#6b7488;font-weight:800}
+  table.miniT td:first-child,table.miniT th:first-child{text-align:left;font-weight:800;color:#39415a}
+  table.miniT tr:last-child td{border-bottom:0}
+  .ox-o{color:var(--ok);font-weight:900}
+  .ox-x{color:var(--no);font-weight:900}
+  ul.keylist{margin:6px 0 0;padding-left:16px}
+  ul.keylist li{font-size:12.3px;line-height:1.65;color:#3c445a;margin-bottom:3px;word-break:keep-all}
+
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;color:var(--sub);font-size:13px;line-height:1.7}
+  .foot{text-align:center;font-size:11px;color:#9aa2b5;line-height:1.7;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>통합사회 <em>킬러 3제</em></h1>
+  <p class="sub">미래엔 통합사회2 · 자유주의와 공동체주의 / 시민 불복종 / 평화와 폭력<br>선지를 누르면 바로 채점되고, 다섯 선지 해설이 한 번에 열립니다.</p>
+
+  <div class="panel">
+    <div class="barWrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="barTxt" id="barTxt">0 / 3 (0%)</span>
+    </div>
+    <div class="tools">
+      <button class="switch" id="wrongOnly">틀린 문제만 다시 풀기</button>
+      <button class="reset" id="reset">전체 초기화</button>
+      <span class="score">정답 <b id="scoreOk">0</b> / 푼 <b id="scoreDone">0</b></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+  <p class="foot">진행 상황은 이 기기에 자동 저장됩니다.</p>
+</div>
+
+<script>
+var KEY = "social-lib-comm-3-quiz-v1";
+var NUM = ["①", "②", "③", "④", "⑤"];
+
+var DATA = [
+{
+  n: 1,
+  tag: "제시문 · 조합형",
+  q: "위 대화에서 갑, 을, 병은 서로 다른 입장을 말하고 있다. 갑은 긍정하고 을과 병은 부정하는 진술만을 보기에서 고른 것은?",
+  dialog: [
+    {who: "갑", t: "정의는 사회의 기본 구조가 지켜야 할 첫 번째 덕목이다. 사람들이 어떤 삶의 목표를 추구할지는 각자가 정할 몫이고, 정의의 원칙은 그 목표들이 서로 부딪히지 않도록 누구에게나 공평하게 적용되는 규칙에서 나와야 한다. 그래서 나는 각자가 자신의 처지를 모른 채 원칙을 고른다고 상상해 본다. 그렇게 하면 누구도 자기에게 유리하게 규칙을 만들 수 없기 때문이다."},
+    {who: "을", t: "그렇게 ‘아무것도 모르는 채’ 고르는 존재는 실제 사람이 아니다. 내가 누구인지는 내가 속한 가족과 공동체, 그 역사와 떼어 놓을 수 없다. 좋은 삶에 대한 우리의 공동의 이해를 떠난 중립적인 규칙이란 없으며, 정의는 공동선을 함께 숙의해 가는 과정에서 실현된다."},
+    {who: "병", t: "나는 오늘의 도덕적 혼란을 ‘덕’의 상실에서 찾는다. 사람은 자신이 속한 공동체의 이야기 속에서 자기 삶의 의미를 부여받는 존재다. 그러니 모든 시대와 사회에 통하는 정의의 규칙 하나를 세우려는 시도는 헛되고, 각 공동체의 전통과 실천 안에서 덕과 정의를 길러야 한다."}
+  ],
+  bogi: [
+    {k: "ㄱ", t: "정의의 원칙은 어느 공동체에 속해 있는지와 무관하게, 누구에게나 공평하게 적용되는 보편적 규칙이어야 한다."},
+    {k: "ㄴ", t: "개인의 자유와 권리는 사회가 함부로 침해해서는 안 되는 소중한 가치이다."},
+    {k: "ㄷ", t: "개인은 자신이 추구하는 삶의 목표와 관계없이 스스로를 규정하는 존재이므로, 정의는 그러한 개인의 자유와 권리를 보장하는 데서 출발한다."},
+    {k: "ㄹ", t: "개인이 옳다고 여기는 삶의 방식은 공동체가 공유해 온 좋은 삶에 대한 이해와 분리될 수 없다."}
+  ],
+  opts: ["ㄱ, ㄴ", "ㄱ, ㄷ", "ㄱ, ㄹ", "ㄴ, ㄷ", "ㄴ, ㄹ"],
+  ans: 1,
+  why: [
+    "ㄱ은 조건에 맞지만, ㄴ은 을과 병도 긍정하는 진술이므로 ‘갑만 긍정’이라는 조건에 어긋납니다.",
+    "정답. ㄱ은 갑만 긍정하고(보편적 규칙), ㄷ도 갑만 긍정합니다(무연고적 자아, 권리의 우선성).",
+    "ㄹ은 방향이 반대입니다. 갑은 부정하고 을과 병이 긍정하는 진술입니다.",
+    "ㄴ이 을과 병도 긍정하는 진술이라 탈락합니다. 공동체주의는 개인의 자유와 권리를 부정하지 않습니다.",
+    "ㄴ이 탈락하고, ㄹ도 갑은 부정하므로 조건과 반대입니다."
+  ],
+  note: '<div class="mini"><div class="miniTitle">보기 한눈에</div><table class="miniT"><tr><th>보기</th><th>갑</th><th>을</th><th>병</th></tr><tr><td>ㄱ 보편적 규칙</td><td class="ox-o">O</td><td class="ox-x">X</td><td class="ox-x">X</td></tr><tr><td>ㄴ 자유와 권리</td><td class="ox-o">O</td><td class="ox-o">O</td><td class="ox-o">O</td></tr><tr><td>ㄷ 무연고적 자아</td><td class="ox-o">O</td><td class="ox-x">X</td><td class="ox-x">X</td></tr><tr><td>ㄹ 공동선과의 분리 불가</td><td class="ox-x">X</td><td class="ox-o">O</td><td class="ox-o">O</td></tr></table></div><div class="mini"><div class="miniTitle">누가 누구인가</div><ul class="keylist"><li>갑 = <b>롤스</b>(자유주의) — 무지의 베일, 무연고적 자아, 권리의 우선성, 보편적 정의 원칙</li><li>을 = <b>샌델</b>(공동체주의) — 구성적 공동체, 공동선에 대한 숙의, 중립적 규칙 비판</li><li>병 = <b>매킨타이어</b>(공동체주의) — 서사적 자아, 덕, 공동체의 전통과 실천</li><li>ㄴ이 함정입니다. 공동체주의자도 개인의 자유와 권리를 부정하지 않고, 다만 그것이 공동선보다 앞선다고 보지 않습니다.</li></ul></div>'
+},
+{
+  n: 2,
+  tag: "시민 불복종 · 입장 비교",
+  q: "위 대화에 대한 설명으로 옳지 않은 것은?",
+  dialog: [
+    {who: "갑", t: "우리 사회는 대체로 정의롭다. 그런 사회에서도 소수에게 불리한 법이 생길 수 있는데, 그때 시민은 공개적으로, 폭력 없이, 법을 어긴 책임을 스스로 지면서 항의할 수 있다. 다만 다른 방법을 다 써 본 뒤의 마지막 수단이어야 하고, 그 항의는 시민들의 정의감에 호소하는 것이어야 한다."},
+    {who: "을", t: "왜 시민들의 정의감을 기다리는가. 불의한 법이 있다면 나는 지금 당장 그 법을 따르지 않겠다. 다수가 나를 이해하지 못하더라도 나의 양심이 먼저다. 나는 세금을 내지 않았고, 그 때문에 감옥에 갈 각오도 했다. 정의는 다수의 투표가 아니라 개인의 실천에서 시작된다."},
+    {who: "병", t: "불복종이 옳은지는 결과로 따져야 한다. 그 법이 낳는 고통과 불복종이 낳을 혼란과 비용을 비교하고, 불복종이 실제로 상황을 바꿀 가능성이 있는지, 더 나은 방법은 없는지를 함께 보아야 한다. 옳은 동기만으로는 충분하지 않다."}
+  ],
+  opts: [
+    "갑은 불복종이 대체로 정의로운 사회에서 명백한 부정의에 맞서는 행위여야 한다고 보지만, 을은 사회의 정의로움과 관계없이 개인의 양심에 따라 불복종할 수 있다고 본다.",
+    "갑과 을은 모두 불복종에 따르는 처벌을 감수해야 한다고 본다.",
+    "갑은 불복종이 시민 다수의 정의감에 호소해야 한다고 보지만, 을은 다수의 승인을 기다리지 않는다.",
+    "병은 불복종이 낳을 결과와 성공 가능성, 다른 방법의 존재 여부를 함께 고려해야 한다고 본다.",
+    "갑과 병은 모두 불복종의 정당성을 그 행위가 낳을 이익과 비용을 비교해 판단한다."
+  ],
+  ans: 4,
+  why: [
+    "갑(롤스)은 ‘거의 정의로운 사회’에서 명백한 부정의에 대한 항의로 불복종을 설명하고, 을(소로)은 사회가 정의로운지 따지지 않고 개인의 양심에 따라 즉각 불복종합니다.",
+    "롤스는 불복종이 법 체계에 대한 충성을 보이는 방식으로 처벌을 감수해야 한다고 보고, 소로도 세금 거부로 감옥에 가는 것을 받아들였습니다.",
+    "롤스에게 다수의 정의감에 호소하는 것은 불복종의 핵심 조건이지만, 소로는 다수의 동의를 기다리지 않고 소수의 양심을 실천합니다.",
+    "병(싱어)은 공리주의적 관점에서 그 법이 낳는 고통, 불복종의 혼란과 비용, 성공 가능성, 대안의 존재를 함께 저울질합니다.",
+    "정답. 롤스는 결과의 이익과 비용이 아니라 정의 원칙과 절차적 조건(공개성, 비폭력, 최후의 수단, 처벌 감수, 다수 정의감 호소)으로 정당성을 판단합니다. 결과를 중심에 두는 것은 병입니다."
+  ],
+  note: '<div class="mini"><div class="miniTitle">세 사람의 갈림길</div><ul class="keylist"><li>갑 = <b>롤스</b> — 거의 정의로운 사회, 공개성·비폭력·최후의 수단·처벌 감수, 다수의 정의감에 호소</li><li>을 = <b>소로</b> — 개인의 양심 우선, 불의한 법에 즉각 불복종, 다수의 승인 불필요, 처벌 감수</li><li>병 = <b>싱어</b> — 공리주의적 계산, 고통과 혼란의 비용, 성공 가능성, 대안 검토</li><li>공통점은 <b>비폭력</b>과 <b>처벌 감수</b>, 갈림길은 <b>다수에게 호소하는가</b>와 <b>결과로 판단하는가</b>입니다.</li></ul></div>'
+},
+{
+  n: 3,
+  tag: "평화와 폭력 · 사례 적용",
+  q: "위 사례에 대한 설명으로 옳은 것은?",
+  case: "A국은 오랜 내전이 끝난 뒤 총소리가 사라지고 거리의 폭행도 크게 줄었다. 그러나 여성과 장애인은 여전히 일자리를 구하기 어렵고, 소수 민족 아이들은 학교에서 자신들의 언어를 쓰지 못한다. 방송에서는 ‘가난한 것은 노력이 부족해서다’라는 말이 당연하게 쓰이고, 소수 민족을 게으르다고 묘사하는 코미디가 인기를 끈다. 정부는 ‘더 이상 폭력이 없는 평화를 이루었다’고 선언했다.",
+  opts: [
+    "A국은 직접적 폭력이 없는 상태이므로 적극적 평화를 이룬 것으로 볼 수 있다.",
+    "여성과 장애인이 겪는 취업의 어려움은 특정한 가해자가 없으므로 폭력으로 보기 어렵다.",
+    "소수 민족을 게으르다고 묘사하는 코미디는 문화적 폭력으로, 구조적 폭력을 정당화하는 역할을 한다.",
+    "‘가난은 노력이 부족해서다’라는 인식은 문화적 폭력이 아니라 구조적 폭력 그 자체이다.",
+    "A국이 소극적 평화를 이루기 위해서는 먼저 구조적 폭력을 없애야 한다."
+  ],
+  ans: 2,
+  why: [
+    "직접적 폭력이 없는 상태는 소극적 평화입니다. 적극적 평화는 구조적 폭력까지 없는 상태입니다.",
+    "가해자가 특정되지 않아도 제도와 구조가 사람들의 기회와 기본적 욕구 충족을 막으면 구조적 폭력입니다.",
+    "정답. 문화적 폭력은 직접적·구조적 폭력을 정당화하거나 은폐하는 인식·언어·관행입니다. 비하 코미디는 구조적 차별을 당연한 것으로 만듭니다.",
+    "그 인식은 불평등한 구조를 정당화하는 문화적 폭력입니다. 구조적 폭력 자체는 취업·교육·소득에서 나타나는 불평등한 구조입니다.",
+    "소극적 평화는 직접적 폭력이 없는 상태로 이미 어느 정도 이루어졌습니다. 구조적 폭력을 없애는 일은 적극적 평화의 과제입니다."
+  ],
+  note: '<div class="mini"><div class="miniTitle">갈퉁의 평화와 폭력</div><table class="miniT"><tr><th>구분</th><th>내용</th></tr><tr><td>소극적 평화</td><td>직접적 폭력이 없는 상태 (전쟁·폭행의 부재)</td></tr><tr><td>적극적 평화</td><td>구조적 폭력이 없고 협력과 사회 정의가 실현된 상태</td></tr><tr><td>직접적 폭력</td><td>특정 가해자가 신체·정신에 직접 해를 가함</td></tr><tr><td>구조적 폭력</td><td>제도와 구조가 기본적 욕구 충족을 막아 생명과 건강을 위협</td></tr><tr><td>문화적 폭력</td><td>직접적·구조적 폭력을 정당화하거나 은폐하는 문화적 요소</td></tr></table></div><div class="mini"><div class="miniTitle">함정 포인트</div><ul class="keylist"><li>직접적 폭력이 사라졌다고 적극적 평화가 된 것이 아닙니다.</li><li>가해자가 보이지 않아도 구조가 해를 끼치면 폭력입니다.</li><li>문화적 폭력은 폭력의 원인이라기보다 <b>정당화 장치</b>입니다.</li></ul></div>'
+}
+];
+
+var state = { ans: {}, wrongOnly: false, wrongIds: [] };
+try {
+  var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved && typeof saved === "object" && saved.ans) state.ans = saved.ans;
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ ans: state.ans })); } catch (e) {}
+}
+function esc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function introHTML(d) {
+  if (d.dialog) {
+    var h = '<div class="dialog">';
+    d.dialog.forEach(function (l) {
+      h += '<div class="line"><span class="who">' + l.who + '</span><div class="say">' + esc(l.t) + '</div></div>';
+    });
+    return h + '</div>';
+  }
+  if (d.case) return '<div class="case">' + esc(d.case) + '</div>';
+  return '';
+}
+function bogiHTML(d) {
+  if (!d.bogi) return '';
+  var h = '<div class="bogi"><div class="bogiTitle">보 기</div>';
+  d.bogi.forEach(function (b) {
+    h += '<div class="bi"><span class="bk">' + b.k + '</span><span class="bt">' + esc(b.t) + '</span></div>';
+  });
+  return h + '</div>';
+}
+function cardHTML(d) {
+  var a = state.ans[d.n];
+  var answered = a !== undefined;
+  var h = '<section class="card">';
+  h += '<div class="chead"><span class="tag">' + esc(d.tag) + '</span><span class="lv">킬러</span><span class="num">' + d.n + '번</span></div>';
+  h += introHTML(d);
+  h += '<p class="q">' + esc(d.q) + '</p>';
+  h += bogiHTML(d);
+  h += '<div class="opts">';
+  d.opts.forEach(function (o, j) {
+    var cls = "opt";
+    if (answered) {
+      if (j === d.ans) cls += " correct";
+      else if (j === a) cls += " wrong";
+      else cls += " dim";
+    }
+    h += '<button class="' + cls + '" data-n="' + d.n + '" data-opt="' + j + '">' +
+         '<span class="ol">' + NUM[j] + '</span><span class="ot">' + esc(o) + '</span></button>';
+  });
+  h += '</div>';
+  if (answered) {
+    if (a === d.ans) h += '<div class="fb ok">⭕ 정답입니다. 정답은 ' + NUM[d.ans] + '번</div>';
+    else h += '<div class="fb no">❌ 오답입니다. 정답은 ' + NUM[d.ans] + '번</div>';
+    h += '<div class="exp"><div class="expHead">해설<span class="ansTag">정답 ' + NUM[d.ans] + '</span></div><ul class="why">';
+    d.why.forEach(function (w, i) {
+      h += '<li class="' + (i === d.ans ? "ok" : "no") + '"><span class="mk">' + (i === d.ans ? "✓" : "✗") + '</span>' +
+           '<span class="wl">' + NUM[i] + '</span><span class="wt">' + esc(w) + '</span></li>';
+    });
+    h += '</ul>' + (d.note ? d.note : '') + '</div>';
+  }
+  return h + '</section>';
+}
+function stats() {
+  var done = 0, ok = 0;
+  DATA.forEach(function (d) {
+    var a = state.ans[d.n];
+    if (a !== undefined) {
+      done++;
+      if (a === d.ans) ok++;
+    }
+  });
+  var pct = Math.round(done / DATA.length * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+  document.getElementById("barTxt").textContent = done + " / " + DATA.length + " (" + pct + "%)";
+  document.getElementById("scoreOk").textContent = ok;
+  document.getElementById("scoreDone").textContent = done;
+  document.getElementById("wrongOnly").classList.toggle("on", state.wrongOnly);
+  document.getElementById("wrongOnly").textContent = state.wrongOnly ? "전체 문제 보기" : "틀린 문제만 다시 풀기";
+}
+function render() {
+  var list = document.getElementById("list");
+  var items = DATA.slice();
+  if (state.wrongOnly) {
+    items = items.filter(function (d) { return state.wrongIds.indexOf(d.n) >= 0; });
+  }
+  list.innerHTML = items.length ? items.map(cardHTML).join("")
+    : '<div class="empty">틀린 문제가 없어요.<br>전체 문제로 돌아가 새로 풀어 보세요.</div>';
+  stats();
+}
+document.getElementById("list").addEventListener("click", function (e) {
+  var b = e.target.closest("button.opt");
+  if (!b) return;
+  var n = Number(b.dataset.n), o = Number(b.dataset.opt);
+  if (state.ans[n] !== undefined) return;
+  state.ans[n] = o;
+  save();
+  var d = null;
+  DATA.forEach(function (x) { if (x.n === n) d = x; });
+  var card = b.closest(".card");
+  if (card && d) card.outerHTML = cardHTML(d);
+  stats();
+});
+document.getElementById("wrongOnly").addEventListener("click", function () {
+  if (!state.wrongOnly) {
+    var ids = [];
+    DATA.forEach(function (d) {
+      var a = state.ans[d.n];
+      if (a !== undefined && a !== d.ans) ids.push(d.n);
+    });
+    if (ids.length === 0) {
+      alert("아직 틀린 문제가 없어요. 먼저 문제를 풀어 보세요!");
+      return;
+    }
+    state.wrongIds = ids;
+    ids.forEach(function (n) { delete state.ans[n]; });
+    state.wrongOnly = true;
+    save();
+  } else {
+    state.wrongOnly = false;
+    state.wrongIds = [];
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("reset").addEventListener("click", function () {
+  if (!confirm("푼 기록을 모두 지울까요?")) return;
+  state.ans = {};
+  state.wrongOnly = false;
+  state.wrongIds = [];
+  save();
+  render();
+});
+render();
+</script>
+</body>
+</html>
