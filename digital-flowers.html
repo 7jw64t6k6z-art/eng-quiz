@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>digital flowers</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;width:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:none;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif}
+  #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(100vw, 56.25vh, 520px);width:min(100vw, 56.25dvh, 520px);
+    height:min(100vh, 177.78vw, 924px);height:min(100dvh, 177.78vw, 924px);
+    background:#000;display:flex;flex-direction:column;overflow:hidden}
+  #stage{position:relative;flex:0 0 63%;overflow:hidden;touch-action:none;cursor:zoom-in}
+  #stage.zoomed{cursor:grab}
+  #cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;
+    transform-origin:0 0;will-change:transform}
+  #codepane{position:relative;flex:1 1 auto;overflow:hidden;min-height:0;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+    font-size:var(--fs,7px);color:#c6c3bd;
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.45) 6%, #000 19%, #000 100%);
+    mask-image:linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.45) 6%, #000 19%, #000 100%);}
+  #codeinner{position:absolute;left:0;top:0;width:100%;will-change:transform}
+  .row{display:flex;align-items:flex-start;height:var(--lh,10px);line-height:var(--lh,10px)}
+  .g{width:var(--g,44px);flex:0 0 var(--g,44px);text-align:right;padding-right:calc(var(--g,44px)*0.28);
+    color:#5b5a57;user-select:none;overflow:hidden}
+  .c{flex:1 1 auto;white-space:pre;overflow:hidden;padding-right:1.5%}
+  .k{color:#f096a6}.n{color:#e2b068}.s{color:#cdc086}.cm{color:#729277}.fn{color:#93c8cb}
+  .cn{color:#ecd4ac}.p{color:#96938e}.v{color:#c6c3bd}
+  .cur{color:#f4f1eb;animation:blink 1.05s steps(1,end) infinite}
+  @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.12}}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+  </div>
+  <div id="codepane"><div id="codeinner"></div></div>
+</div>
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   constants & helpers
+   ============================================================ */
+var TAU = Math.PI * 2;
+var SH = 1.12;                    // stage height in frame-width units (0.63 * 16/9)
+var N = 136;                      // character columns across the frame
+var R = Math.round(N * SH / 1.02);// character rows
+var WORDS = ['rose', 'lily & bloom', 'leaf', 'paper', 'morpho & fly'];
+var W_ROSE = 0, W_LILY = 1, W_LEAF = 2, W_PAPER = 3;
+var DOME = { x: 0.482, y: 0.455, rx: 0.47, ry: 0.40 };
+
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function mix(a, b, t) { return a + (b - a) * t; }
+function sstep(e0, e1, x) { var t = (x - e0) / (e1 - e0); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function ramp(st, t) {
+  if (t <= st[0][0]) return st[0][1];
+  for (var i = 1; i < st.length; i++) {
+    if (t <= st[i][0]) {
+      var a = st[i - 1], b = st[i], k = (t - a[0]) / (b[0] - a[0]), ca = a[1], cb = b[1];
+      return [ca[0] + (cb[0] - ca[0]) * k, ca[1] + (cb[1] - ca[1]) * k, ca[2] + (cb[2] - ca[2]) * k];
+    }
+  }
+  return st[st.length - 1][1];
+}
+function hash2(x, y) { var s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123; return s - Math.floor(s); }
+function vnoise(x, y) {
+  var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  var a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function wrapPi(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+
+/* ============================================================
+   palettes (glyph colours; tuned so the mosaic reads like the reel)
+   ============================================================ */
+var PAPER_PAL = [[0.10, [72, 36, 44]], [0.42, [128, 68, 78]], [0.68, [170, 96, 104]], [0.90, [206, 136, 138]], [1.12, [240, 190, 178]]];
+var PAPER_PALE = [[0.1, [140, 106, 110]], [0.55, [214, 184, 184]], [1.0, [250, 236, 230]]];
+var LEAF_PALS = [
+  [[0.05, [30, 58, 38]], [0.5, [58, 104, 60]], [0.85, [104, 152, 86]], [1.05, [150, 194, 114]]],
+  [[0.05, [46, 64, 34]], [0.5, [108, 122, 66]], [0.85, [168, 160, 96]], [1.05, [214, 202, 132]]]
+];
+var ROSE_PAL = [[0, [56, 24, 26]], [0.25, [102, 42, 42]], [0.50, [146, 64, 62]], [0.72, [186, 88, 82]], [0.90, [224, 126, 112]], [1.08, [250, 176, 150]]];
+
+/* ============================================================
+   framebuffer helpers
+   ============================================================ */
+var fb, wid;
+function put(idx, r, g, b, cov, w) {
+  if (cov <= 0.003) return; if (cov > 1) cov = 1;
+  var o = idx * 4, a = fb[o + 3], na = cov + a * (1 - cov);
+  if (na > 0) {
+    fb[o] = (r * cov + fb[o] * a * (1 - cov)) / na;
+    fb[o + 1] = (g * cov + fb[o + 1] * a * (1 - cov)) / na;
+    fb[o + 2] = (b * cov + fb[o + 2] * a * (1 - cov)) / na;
+    fb[o + 3] = na;
+  }
+  if (cov >= 0.5) wid[idx] = w;
+}
+function darken(idx, f) { var o = idx * 4; fb[o] *= f; fb[o + 1] *= f; fb[o + 2] *= f; }
+function covFromMargin(m) { return clamp(m * N + 0.55, 0, 1); }
+function cellsInBox(x0, y0, x1, y1, fn) {
+  var i0 = Math.floor(x0 * N) - 1, i1 = Math.ceil(x1 * N) + 1;
+  var j0 = Math.floor(y0 * R / SH) - 1, j1 = Math.ceil(y1 * R / SH) + 1;
+  if (i0 < 0) i0 = 0; if (j0 < 0) j0 = 0; if (i1 > N - 1) i1 = N - 1; if (j1 > R - 1) j1 = R - 1;
+  for (var j = j0; j <= j1; j++) {
+    var Y = (j + 0.5) * SH / R;
+    for (var i = i0; i <= i1; i++) fn(i + j * N, (i + 0.5) / N, Y);
+  }
+}
+
+/* ============================================================
+   paper wrap
+   ============================================================ */
+function paperLayer() {
+  var i, j, idx, fx, fy, yTop, t, xl, u, xr, yBot, m, cov, t2, lum, creaseX, v, edgeD, c;
+  for (j = 0; j < R; j++) {
+    var Y = (j + 0.5) * SH / R; fy = Y * 9 / 16;
+    if (fy < 0.372 || fy > 0.625) continue;
+    for (i = 0; i < N; i++) {
+      idx = i + j * N; fx = (i + 0.5) / N;
+      yTop = 0.414 - 0.030 * fx;
+      t = clamp((fy - 0.420) / 0.192, 0, 1);
+      xl = fy < 0.420 ? 0 : 0.30 - 0.30 * Math.pow(1 - t, 2.24);
+      u = clamp((0.606 - fy) / (0.606 - 0.386), 0, 1);
+      xr = fy > 0.606 ? 0.515 : 0.515 + 0.415 * Math.pow(u, 1.2);
+      yBot = 9; if (fx >= 0.30 && fx <= 0.515) yBot = mix(0.614, 0.607, (fx - 0.30) / 0.215);
+      m = Math.min((fy - yTop) * 16 / 9, (yBot - fy) * 16 / 9, fx - xl, xr - fx);
+      if (m < -0.004) continue;
+      cov = covFromMargin(m);
+      if (cov <= 0.01) continue;
+      t2 = clamp((fx - xl) / (xr - xl + 1e-5), 0, 1);
+      lum = 0.50 + 0.34 * Math.sin(Math.PI * t2);
+      creaseX = mix(0.435, 0.365, sstep(0.40, 0.61, fy));
+      lum *= fx > creaseX ? 0.88 : 1.08;
+      lum *= 1 - 0.26 * Math.exp(-Math.pow((fx - creaseX) / 0.014, 2));
+      lum *= 1 - 0.16 * Math.exp(-Math.pow((fx - creaseX + 0.014) / 0.008, 2));
+      v = clamp((fy - 0.42) / (0.612 - 0.42), 0, 1);
+      lum *= 0.88 + 0.18 * Math.sin(Math.PI * clamp(v * 0.86 + 0.10, 0, 1));
+      lum *= 0.93 + 0.14 * vnoise(fx * 85 + 3.0, fy * 62 + 7.0);
+      edgeD = Math.min(fx - xl, xr - fx, (yBot - fy) * 16 / 9);
+      if (edgeD < 0.010) lum += 0.18 * (1 - edgeD / 0.010);
+      if (fy < yTop + 0.012) lum += 0.14 * (1 - (fy - yTop) / 0.012);
+      c = ramp(PAPER_PAL, lum);
+      put(idx, c[0], c[1], c[2], cov, W_PAPER);
+    }
+  }
+  // pale inner fold peeking at the tip
+  var A = [0.298, 0.6135], B = [0.302, 0.556], C = [0.350, 0.607];
+  var cen = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  function edgeD2(P, Q, R2) {
+    var nx = -(R2[1] - Q[1]), ny = (R2[0] - Q[0]);
+    var len = Math.hypot(nx, ny) || 1;
+    return ((P[0] - Q[0]) * nx + (P[1] - Q[1]) * ny) / len;
+  }
+  var sgn = edgeD2(cen, A, B) > 0 ? 1 : -1;
+  cellsInBox(0.285, 0.545, 0.365, 0.62, function (id2, X, Y2) {
+    var fy2 = Y2 * 9 / 16, P = [X, fy2];
+    var d1 = sgn * edgeD2(P, A, B) * 16 / 9, d2 = sgn * edgeD2(P, B, C) * 16 / 9, d3 = sgn * edgeD2(P, C, A) * 16 / 9;
+    var mm = Math.min(d1, d2, d3);
+    if (mm < -0.004) return;
+    var cv2 = covFromMargin(mm); if (cv2 <= 0.01) return;
+    var lum2 = 0.42 + 0.30 * sstep(0.0, 0.05, mm) + 0.16 * vnoise(X * 130 + 9, fy2 * 130) + 0.16 * clamp((X - 0.298) / 0.05, 0, 1);
+    var cc = ramp(PAPER_PALE, lum2);
+    put(id2, cc[0], cc[1], cc[2], cv2, W_PAPER);
+  });
+}
+
+/* ============================================================
+   leaves
+   ============================================================ */
+var LEAVES = [
+  [0.262, 0.530, 0.105, 0.046, -0.60, 0],
+  [0.352, 0.450, 0.075, 0.034, 0.70, 0],
+  [0.464, 0.430, 0.058, 0.028, -0.80, 0],
+  [0.735, 0.500, 0.090, 0.040, -0.45, 1],
+  [0.075, 0.600, 0.090, 0.040, 0.30, 1],
+  [0.470, 0.878, 0.048, 0.020, 0.05, 0],
+  [0.850, 0.520, 0.065, 0.030, 0.95, 0],
+  [0.160, 0.405, 0.070, 0.032, -1.00, 0],
+  [0.640, 0.560, 0.075, 0.032, 0.55, 0],
+  [0.302, 0.872, 0.046, 0.019, -0.15, 0],
+  [0.590, 0.876, 0.046, 0.019, 0.30, 0],
+  [0.560, 0.375, 0.060, 0.028, 1.10, 0]
+];
+function drawLeaf(l) {
+  var x = l[0], y = l[1], a = l[2], b = l[3], rot = l[4], pal = l[5];
+  var cs = Math.cos(rot), sn = Math.sin(rot), ext = Math.sqrt(a * a + b * b) + 0.005;
+  cellsInBox(x - ext, y - ext, x + ext, y + ext, function (idx, X, Y) {
+    var dx = X - x, dy = Y - y;
+    var al = dx * cs + dy * sn, ac = -dx * sn + dy * cs;
+    var pn = al / a; if (pn < -1.02 || pn > 1.02) return;
+    var q = Math.max(0, 1 - pn * pn);
+    var w = b * Math.pow(q, 0.70) * (1 - 0.22 * pn);
+    if (w <= 1e-4) return;
+    var m = Math.min(w - Math.abs(ac), (1 - Math.abs(pn)) * a * 0.9);
+    if (m < -0.004) return;
+    var cov = covFromMargin(m);
+    var e = ac / w;
+    var lightAcross = -sn * (-0.45) + cs * (-0.65);
+    var tone = 0.56 - 0.40 * e * lightAcross;
+    tone += 0.36 * Math.exp(-Math.pow(ac / (b * 0.15), 2));
+    tone += 0.06 * Math.sin(pn * 10 + Math.abs(e) * 1.5);
+    tone += 0.05 * Math.sin(pn * 3.0 + rot * 2);
+    tone *= 0.86 + 0.28 * vnoise(X * 120 + pal * 7, Y * 120);
+    tone *= 1 - 0.25 * sstep(0.82, 1.0, Math.abs(e));
+    var c = ramp(LEAF_PALS[pal], tone);
+    put(idx, c[0], c[1], c[2], cov, W_LEAF);
+  });
+}
+
+/* ============================================================
+   roses
+   ============================================================ */
+var ROSES = [
+  { x: 0.452, y: 0.316, r: 0.128, seed: 0.40 },
+  { x: 0.578, y: 0.420, r: 0.116, seed: 2.10 },
+  { x: 0.398, y: 0.535, r: 0.102, seed: 4.00 },
+  { x: 0.508, y: 0.562, r: 0.086, seed: 5.30 },
+  { x: 0.562, y: 0.660, r: 0.108, seed: 1.20 },
+  { x: 0.392, y: 0.762, r: 0.104, seed: 3.30 },
+  { x: 0.502, y: 0.792, r: 0.100, seed: 0.90 },
+  { x: 0.634, y: 0.742, r: 0.090, seed: 2.80 },
+  { x: 0.332, y: 0.368, r: 0.078, seed: 6.10 },
+  { x: 0.676, y: 0.596, r: 0.082, seed: 4.60 }
+];
+function drawRose(ro) {
+  var R0 = ro.r, cx = ro.x, cy = ro.y, sd = ro.seed;
+  // contact shadow
+  cellsInBox(cx - R0 * 1.16, cy - R0 * 1.16, cx + R0 * 1.16, cy + R0 * 1.16, function (idx, X, Y) {
+    var rr = Math.hypot((X - cx) / R0, (Y - cy) / R0);
+    if (rr < 1.16) darken(idx, 1 - 0.30 * (1 - sstep(0.82, 1.16, rr)));
+  });
+  // dark base disc
+  cellsInBox(cx - R0, cy - R0, cx + R0, cy + R0, function (idx, X, Y) {
+    var rr = Math.hypot((X - cx) / R0, (Y - cy) / R0);
+    var m = (0.97 - rr) * R0; if (m < -0.004) return;
+    put(idx, 52, 24, 26, covFromMargin(m), W_ROSE);
+  });
+  var NP = 18;
+  for (var k = NP - 1; k >= 0; k--) {
+    (function (k) {
+      var q = k / (NP - 1);
+      var th = sd + k * 2.3999632;
+      var r0 = 0.015 + 0.46 * Math.pow(q, 1.22);
+      var reach = 0.20 + 0.39 * Math.pow(q, 0.9);
+      var span = 0.58 + 0.42 * q;
+      var ext = (r0 + reach) * R0;
+      var ct = Math.cos(th), st = Math.sin(th);
+      cellsInBox(cx - ext, cy - ext, cx + ext, cy + ext, function (idx, X, Y) {
+        var dx = (X - cx) / R0, dy = (Y - cy) / R0;
+        var rr = Math.hypot(dx, dy);
+        if (rr < r0 - 0.04 || rr > r0 + reach + 0.04) return;
+        var d = wrapPi(Math.atan2(dy, dx) - th);
+        var ad = Math.abs(d); if (ad > span * 1.04) return;
+        var uu = d / span, eu = Math.min(1.05, Math.abs(uu));
+        var edgeU = 1 - 0.26 * Math.pow(eu, 2.2);
+        var rOut = r0 + reach * edgeU;
+        var t = (rr - r0) / (reach * edgeU);
+        if (t < -0.03 || t > 1.03) return;
+        var mRad = Math.min(rr - r0, rOut - rr) * R0;
+        var mAng = (span - ad) * Math.max(rr, 0.06) * R0;
+        var cov = covFromMargin(Math.min(mRad, mAng));
+        if (cov <= 0.01) return;
+        var tone = 0.24 + 0.50 * sstep(0.06, 0.90, t);
+        tone += 0.26 * sstep(0.80, 1.0, t);
+        tone += 0.10 * Math.exp(-Math.pow(uu / 0.32, 2));
+        tone *= 1 - 0.24 * sstep(0.58, 1.0, eu);
+        tone *= 0.76 + 0.24 * sstep(0.0, 0.24, t);
+        tone += (hash2(k * 3.7, sd * 2.1) - 0.5) * 0.10;
+        var lightDot = ct * (-0.45) + st * (-0.65);
+        tone *= 1 + 0.15 * lightDot;
+        tone *= 1 + 0.11 * (-(dx * 0.45 + dy * 0.65));
+        tone *= 1.06 + 0.10 * Math.pow(1 - q, 1.5) - 0.04 * q;
+        var c = ramp(ROSE_PAL, tone);
+        put(idx, c[0], c[1], c[2], cov, W_ROSE);
+      });
+    })(k);
+  }
+}
+
+/* ============================================================
+   stargazer lilies
+   ============================================================ */
+var LILIES = [
+  { x: 0.385, y: 0.158, r: 0.124, rot: 0.15, deep: 0.85, seed: 1.1 },
+  { x: 0.248, y: 0.255, r: 0.122, rot: -0.50, deep: 0.40, seed: 2.3 },
+  { x: 0.130, y: 0.545, r: 0.136, rot: 0.35, deep: 0.55, seed: 3.1 },
+  { x: 0.168, y: 0.645, r: 0.130, rot: -0.90, deep: 0.18, seed: 4.2 },
+  { x: 0.022, y: 0.590, r: 0.104, rot: 0.60, deep: 0.45, seed: 5.0 },
+  { x: 0.592, y: 0.235, r: 0.120, rot: 0.45, deep: 0.72, seed: 6.3 },
+  { x: 0.762, y: 0.385, r: 0.132, rot: -0.35, deep: 0.75, seed: 7.2 },
+  { x: 0.850, y: 0.600, r: 0.130, rot: 0.90, deep: 0.60, seed: 8.1 },
+  { x: 0.738, y: 0.655, r: 0.132, rot: -0.25, deep: 0.50, seed: 9.4 },
+  { x: 0.660, y: 0.752, r: 0.115, rot: 0.30, deep: 0.62, seed: 10.2 },
+  { x: 0.305, y: 0.748, r: 0.115, rot: -0.30, deep: 0.22, seed: 11.7 },
+  { x: 0.095, y: 0.340, r: 0.110, rot: 1.00, deep: 0.32, seed: 12.9 }
+];
+function drawLily(L) {
+  var cx = L.x, cy = L.y, R0 = L.r, rot = L.rot, deep = L.deep, sd = L.seed;
+  var ext = R0 * 1.35;
+  cellsInBox(cx - ext, cy - ext, cx + ext, cy + ext, function (idx, X, Y) {
+    var rr = Math.hypot(X - cx, Y - cy) / R0;
+    if (rr < 1.14) darken(idx, 1 - 0.20 * (1 - sstep(0.72, 1.14, rr)));
+  });
+  var k;
+  var petalDefs = [];
+  for (k = 0; k < 6; k++) {
+    var h = hash2(sd * 3.1 + k * 7.7, 1.3), h2 = hash2(sd * 1.7 + k * 3.3, 5.1);
+    petalDefs.push({ ang: rot + k * Math.PI / 3 + (h - 0.5) * 0.16, len: R0 * (1.00 + 0.24 * h2), wid: R0 * (0.40 + 0.06 * h) });
+  }
+  for (k = 0; k < 6; k++) {
+    (function (P) {
+      var ca = Math.cos(P.ang), sa = Math.sin(P.ang), eP = P.len + 0.004;
+      cellsInBox(cx - eP, cy - eP, cx + eP, cy + eP, function (idx, X, Y) {
+        var dx = X - cx, dy = Y - cy;
+        var al = dx * ca + dy * sa, ac = -dx * sa + dy * ca;
+        var t = al / P.len; if (t < -0.02 || t > 1.02) return;
+        var tt = clamp(t, 0, 1);
+        var prof = Math.pow(Math.sin(Math.PI * Math.pow(tt, 0.80)), 0.62);
+        var w = P.wid * prof;
+        if (w <= 0.0008) return;
+        var e = Math.abs(ac) / w; if (e > 1.03) return;
+        var m = Math.min(w - Math.abs(ac), (1 - tt) * P.len * 0.85);
+        if (m < -0.004) return;
+        var cov = covFromMargin(m); if (cov <= 0.01) return;
+        var es = Math.min(1, e);
+        var pink = sstep(0.02, 0.20, tt) * (1 - 0.86 * sstep(0.72, 0.99, tt)) * (1 - 0.88 * sstep(0.74, 0.985, es));
+        pink += 0.30 * Math.exp(-Math.pow(es / 0.40, 2)) * sstep(0.08, 0.32, tt) * (1 - sstep(0.58, 0.92, tt));
+        pink = clamp(pink, 0, 1);
+        var pinkCol = mix3([242, 104, 148], [222, 46, 112], deep);
+        var col = mix3([246, 224, 232], pinkCol, pink);
+        col = mix3([240, 246, 224], col, sstep(0.04, 0.24, tt));
+        var n1 = vnoise((tt * 10 + k * 5.7 + sd * 2.3) * 1.5, (ac / P.wid * 7) * 1.5);
+        var speck = sstep(0.64, 0.78, n1) * (1 - sstep(0.42, 0.66, tt)) * sstep(0.06, 0.16, tt) * (1 - sstep(0.76, 0.93, es));
+        col = mix3(col, [124, 14, 70], 0.80 * speck);
+        var crease = Math.exp(-Math.pow(e / 0.10, 2));
+        col = mix3(col, [204, 40, 122], 0.55 * crease * sstep(0.06, 0.24, tt) * (1 - sstep(0.58, 0.86, tt)));
+        col = mix3(col, [252, 240, 244], 0.50 * sstep(0.87, 1.0, es) * sstep(0.06, 0.26, tt));
+        var sh = 0.94 + 0.20 * (-(ca * 0.45 + sa * 0.65));
+        sh *= 1 - 0.20 * sstep(0.88, 1.0, es);
+        sh *= 0.85 + 0.17 * sstep(0.0, 0.18, tt);
+        sh = clamp(sh, 0.60, 1.50);
+        put(idx, col[0] * sh, col[1] * sh, col[2] * sh, cov, W_LILY);
+      });
+    })(petalDefs[k]);
+  }
+  // stamens: filaments + orange anthers
+  for (k = 0; k < 7; k++) {
+    (function (j) {
+      var h = hash2(sd * 2.9 + j * 5.3, 2.7), h2 = hash2(sd * 1.3 + j * 9.1, 8.4);
+      var ang = rot + 0.50 + j * TAU / 7 + (h - 0.5) * 0.30;
+      var len = R0 * (0.50 + 0.26 * h2);
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var ex = cx + ca * len, ey = cy + sa * len;
+      var halfW = R0 * 0.040;
+      cellsInBox(Math.min(cx, ex) - halfW - 0.004, Math.min(cy, ey) - halfW - 0.004, Math.max(cx, ex) + halfW + 0.004, Math.max(cy, ey) + halfW + 0.004, function (idx, X, Y) {
+        var px = X - cx, py = Y - cy;
+        var along = px * ca + py * sa, across = -px * sa + py * ca;
+        if (along < 0 || along > len) return;
+        var t = along / len, w = halfW * (1 - 0.45 * t), m = w - Math.abs(across);
+        if (m < -0.003) return;
+        var cov = covFromMargin(m);
+        var sh = 0.80 + 0.28 * (1 - t) * (0.5 + 0.5 * (-ca * 0.45 - sa * 0.65));
+        put(idx, Math.min(255, 244 * sh), Math.min(255, 236 * sh), Math.min(255, 198 * sh), cov, W_LILY);
+      });
+      var am = R0 * 0.135, bm = R0 * 0.058;
+      var ax = cx + ca * (len + R0 * 0.065), ay = cy + sa * (len + R0 * 0.065);
+      cellsInBox(ax - am, ay - am, ax + am, ay + am, function (idx, X, Y) {
+        var px = X - ax, py = Y - ay;
+        var along = px * ca + py * sa, across = -px * sa + py * ca;
+        var re = Math.hypot(along / am, across / bm);
+        if (re > 1.04) return;
+        var cov = covFromMargin((1 - re) * bm); if (cov <= 0.01) return;
+        var lside = ca * (-0.45) + sa * (-0.65);
+        var lit = clamp(0.5 + 0.5 * (-across / bm) * lside + 0.25 * (-(along / am)), 0, 1);
+        var col = ramp([[0, [104, 46, 16]], [0.45, [196, 96, 28]], [0.8, [244, 148, 44]], [1.1, [255, 210, 116]]], lit);
+        put(idx, col[0], col[1], col[2], cov, W_LILY);
+      });
+    })(k);
+  }
+  // throat
+  cellsInBox(cx - R0 * 0.16, cy - R0 * 0.16, cx + R0 * 0.16, cy + R0 * 0.16, function (idx, X, Y) {
+    var rr = Math.hypot(X - cx, Y - cy) / (R0 * 0.11);
+    if (rr > 1.05) return;
+    var cov = covFromMargin((1 - rr) * R0 * 0.11);
+    var c = ramp([[0, [126, 118, 76]], [0.6, [210, 208, 166]], [1, [242, 236, 204]]], 0.75 - rr * 0.5);
+    put(idx, c[0], c[1], c[2], cov, W_LILY);
+  });
+}
+
+/* ============================================================
+   scene assembly
+   ============================================================ */
+function buildScene() {
+  fb = new Float32Array(N * R * 4);
+  wid = new Uint8Array(N * R);
+  for (var z = 0; z < wid.length; z++) wid[z] = 255;
+  paperLayer();
+  // deep back foliage inside the dome silhouette (no black holes in the heart)
+  cellsInBox(DOME.x - DOME.rx * 0.84, DOME.y - DOME.ry * 0.80, DOME.x + DOME.rx * 0.84, DOME.y + DOME.ry * 0.80, function (idx, X, Y) {
+    var dx = (X - DOME.x) / (DOME.rx * 0.80), dy = (Y - DOME.y) / (DOME.ry * 0.76);
+    var rr = Math.hypot(dx, dy), m = (1 - rr) * DOME.rx * 0.8;
+    if (m < -0.004) return;
+    var n = vnoise(X * 70 + 1, Y * 70 + 4);
+    var c = ramp(LEAF_PALS[0], 0.05 + 0.22 * n);
+    put(idx, c[0] * 0.46, c[1] * 0.46, c[2] * 0.46, covFromMargin(m), W_LEAF);
+  });
+  LEAVES.slice().sort(function (a, b) { return a[1] - b[1]; }).forEach(drawLeaf);
+  ROSES.slice().sort(function (a, b) { return a.y - b.y; }).forEach(drawRose);
+  LILIES.slice().sort(function (a, b) { return a.y - b.y; }).forEach(drawLily);
+}
+
+/* ============================================================
+   butterfly sprite (baked per flap frame)
+   ============================================================ */
+var BW = 30, BH = 24;
+var FONT_STACK = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+function bflyColor(u, v, open) {
+  var au = Math.abs(u);
+  if (v < -0.78) {
+    var t = (v + 0.82) / (-1.06 + 0.82);
+    if (t >= 0 && t <= 1.06 && Math.abs(au - 0.23 * t) < 0.035 + t * 0.015) return [86, 64, 52];
+  }
+  var rx = 0.070 * (1 - 0.30 * Math.max(0, v) + 0.25 * Math.max(0, -v - 0.3));
+  if (Math.abs(v) < 0.86 && au < rx) {
+    var e = au / rx;
+    var lit = 0.5 + 0.21 * (-u / rx) + 0.2 * Math.cos(v * 6.0);
+    return ramp([[0, [58, 40, 28]], [0.5, [126, 92, 60]], [1, [214, 170, 118]]], clamp(lit, 0, 1));
+  }
+  if (v < -0.86 && Math.hypot(u, v + 0.80) < 0.085) return [112, 86, 60];
+  if (au > open + 0.03) return null;
+  var xw = Math.min(au / open, 1.4);
+  var fcx = 0.46, fcy = -0.26, fa = 0.50, fb = 0.335, fr = -0.20;
+  var x1 = (xw - fcx) * Math.cos(fr) + (v - fcy) * Math.sin(fr), y1 = -(xw - fcx) * Math.sin(fr) + (v - fcy) * Math.cos(fr);
+  var re1 = Math.hypot(x1 / fa, y1 / fb);
+  var hcx = 0.40, hcy = 0.30, ha = 0.42, hb = 0.36, hr = 0.32;
+  var x2 = (xw - hcx) * Math.cos(hr) + (v - hcy) * Math.sin(hr), y2 = -(xw - hcx) * Math.sin(hr) + (v - hcy) * Math.cos(hr);
+  var re2 = Math.hypot(x2 / ha, y2 / hb);
+  var re, th, wid2;
+  if (re1 <= re2) { re = re1; th = Math.atan2(y1, x1); wid2 = 0; } else { re = re2; th = Math.atan2(y2, x2); wid2 = 1; }
+  if (re > 1.0) return null;
+  var c = mix3([168, 242, 255], [44, 146, 255], sstep(0.04, 0.44, re));
+  c = mix3(c, [22, 96, 255], sstep(0.44, 0.80, re));
+  if (re > 0.82) c = mix3(c, [8, 16, 54], sstep(0.82, 0.92, re));
+  var vein = Math.sin(th * 26 + wid2 * 2.0);
+  if (re > 0.2 && re < 0.84 && vein > 0.74) c = mix3(c, [12, 44, 190], 0.40);
+  if (re > 0.875 && re < 0.95 && Math.sin(th * 11 + wid2 * 1.7) > 0.32) c = mix3(c, [240, 250, 255], 0.95);
+  c = mix3(c, [190, 244, 255], 0.45 * Math.exp(-Math.pow((xw - 0.14) / 0.24, 2)));
+  c = mix3(c, [120, 220, 255], 0.20 * (1 - open));
+  return c;
+}
+function bakeButterflies() {
+  var SS = 2;
+  var frames = [], fs = cellWCss * B * 1.50 * SS;
+  var W = Math.max(8, Math.round(BW * cellWCss * B * SS)), H = Math.max(8, Math.round(BH * cellHCss * B * SS));
+  var word = WORDS[4];
+  for (var f = 0; f < 8; f++) {
+    var ph = (f + 0.5) / 8 * Math.PI;
+    var open = 0.10 + 0.90 * Math.pow(Math.abs(Math.cos(ph)), 0.8);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.font = '800 ' + fs.toFixed(2) + 'px ' + FONT_STACK;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (var j = 0; j < BH; j++) for (var i = 0; i < BW; i++) {
+      var ch = word[(i + j * 7) % word.length]; if (ch === ' ') continue;
+      var sx = (i + 0.5) / BW * 2 - 1, sy = (j + 0.5) / BH * 2 - 1;
+      var col = bflyColor(sx, sy, open);
+      if (!col) continue;
+      g.fillStyle = 'rgb(' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0) + ')';
+      g.fillText(ch, (i + 0.5) * cellWCss * B * SS, (j + 0.56) * cellHCss * B * SS);
+    }
+    frames.push(c);
+  }
+  return frames;
+}
+
+/* ============================================================
+   main canvas & baking
+   ============================================================ */
+var frameEl = document.getElementById('frame');
+var stage = document.getElementById('stage');
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d', { alpha: false });
+var cssW = 0, cssH = 0, B = 1, cellWCss = 0, cellHCss = 0;
+var bake = null, bakeHi = null, bflyFrames = null;
+var startT = 0, lastNow = 0;
+
+function measure() {
+  var r = stage.getBoundingClientRect();
+  cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+  cellWCss = cssW / N; cellHCss = cssH / R;
+  B = Math.min(3.5, Math.max(2.25, window.devicePixelRatio || 1));
+  cv.width = Math.max(2, Math.round(cssW * B));
+  cv.height = Math.max(2, Math.round(cssH * B));
+}
+
+var TILE_ALPHA = 0.40;
+function bakeAll() {
+  buildScene();
+  bake = document.createElement('canvas'); bake.width = cv.width; bake.height = cv.height;
+  var g = bake.getContext('2d');
+  var fs = cellWCss * B * 1.55;
+  g.font = '800 ' + fs.toFixed(2) + 'px ' + FONT_STACK;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  bakeHi = document.createElement('canvas'); bakeHi.width = cv.width; bakeHi.height = cv.height;
+  var gh = bakeHi.getContext('2d');
+  gh.font = g.font; gh.textAlign = 'center'; gh.textBaseline = 'middle';
+  var GAIN = 1.62;
+  var cwB = cellWCss * B, chB = cellHCss * B;
+  for (var j = 0; j < R; j++) {
+    var y = (j + 0.56) * chB, ty = j * chB - 0.4;
+    for (var i = 0; i < N; i++) {
+      var idx = i + j * N, a = fb[idx * 4 + 3];
+      if (a < 0.05) continue;
+      var tr = clamp(fb[idx * 4], 0, 255) | 0, tg = clamp(fb[idx * 4 + 1], 0, 255) | 0, tb = clamp(fb[idx * 4 + 2], 0, 255) | 0;
+      g.fillStyle = 'rgba(' + tr + ',' + tg + ',' + tb + ',' + (a * TILE_ALPHA).toFixed(3) + ')';
+      g.fillRect(i * cwB - 0.4, ty, cwB + 0.8, chB + 0.8);
+      var w = wid[idx]; if (w === 255) continue;
+      var word = WORDS[w], ch = word[(i + j * 7) % word.length];
+      if (ch === ' ') continue;
+      var r = clamp(fb[idx * 4] * GAIN, 0, 255) | 0, gg = clamp(fb[idx * 4 + 1] * GAIN, 0, 255) | 0, b = clamp(fb[idx * 4 + 2] * GAIN, 0, 255) | 0;
+      var x = (i + 0.5) * cwB;
+      g.fillStyle = 'rgba(' + r + ',' + gg + ',' + b + ',' + a.toFixed(3) + ')';
+      g.fillText(ch, x, y);
+      if ((r + gg + b) / 3 > 170 && a > 0.5) {
+        var r2 = Math.min(255, (r + 115) | 0), g2 = Math.min(255, (gg + 115) | 0), b2 = Math.min(255, (b + 115) | 0);
+        gh.fillStyle = 'rgba(' + r2 + ',' + g2 + ',' + b2 + ',' + a.toFixed(3) + ')';
+        gh.fillText(ch, x, y);
+      }
+    }
+  }
+  bflyFrames = bakeButterflies();
+}
+
+/* ============================================================
+   per-frame drawing
+   ============================================================ */
+function drawButterfly(t) {
+  var om = 0.50;
+  var a = 3.66 + t * om + 0.16 * Math.sin(t * 0.31);
+  var ox = 0.482 + 0.50 * Math.cos(a) + 0.022 * Math.sin(2 * a + 1.0);
+  var oy = 0.44 + 0.40 * Math.sin(a) + 0.028 * Math.sin(2 * a + 0.4);
+  var dx = -0.50 * Math.sin(a) * om, dy = 0.40 * Math.cos(a) * om;
+  var hdg = Math.atan2(dy, dx) + Math.PI / 2;
+  var bank = 0.14 * Math.sin(t * 0.83 + 0.5);
+  var sc = 0.92 + 0.10 * Math.sin(t * 0.55 + 1.0);
+  var phase = t * TAU * 3.05 + 1.35 * Math.sin(t * 0.67);
+  var fm = (phase / Math.PI) % 1; if (fm < 0) fm += 1;
+  var fIdx = Math.min(7, Math.floor(fm * 8));
+  var spr = bflyFrames[fIdx];
+  var sw = BW * cellWCss, sh = BH * cellHCss;
+  ctx.save();
+  ctx.translate(ox * cssW, oy * cssW);
+  ctx.rotate(hdg + bank);
+  ctx.scale(sc, sc);
+  ctx.drawImage(spr, -sw / 2, -sh / 2, sw, sh);
+  ctx.restore();
+}
+
+function frameLoop(now) {
+  if (!startT) { startT = now; lastNow = now; }
+  var dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+  var t = (now - startT) / 1000;
+
+  ctx.setTransform(B, 0, 0, B, 0, 0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cssW, cssH);
+
+  var kin = clamp(t / 1.7, 0, 1); kin = 1 - Math.pow(1 - kin, 3);
+  if (zs > 1.3) {
+    if (zoomDirty) { renderZoomLayer(); zoomDirty = false; }
+    ctx.drawImage(zoomCv, 0, 0, cssW, cssH);
+    if (t > 0.35) {
+      ctx.save();
+      ctx.translate(zx, zy); ctx.scale(zs, zs);
+      ctx.globalAlpha = clamp((t - 0.35) / 0.9, 0, 1);
+      drawButterfly(t);
+      ctx.restore();
+    }
+  } else {
+    var breath = 1 + 0.007 * Math.sin(t * 0.85);
+    var sway = 0.006 * Math.sin(t * 0.5) + 0.0022 * Math.sin(t * 0.23 + 1.2);
+    var pvx = 0.48 * cssW, pvy = 1.06 * cssW;
+    var sc = (0.88 + 0.12 * kin) * breath * (zs < 1.001 ? 1 : 1);
+    ctx.save();
+    if (zs > 1.001) { ctx.translate(zx, zy); ctx.scale(zs, zs); }
+    ctx.translate(pvx, pvy); ctx.rotate(sway); ctx.scale(sc, sc); ctx.translate(-pvx, -pvy);
+    ctx.globalAlpha = kin;
+    ctx.drawImage(bake, 0, 0, cssW, cssH);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = kin * (0.11 + 0.09 * Math.sin(t * 1.15));
+    ctx.drawImage(bakeHi, 0, 0, cssW, cssH);
+    ctx.restore();
+
+    if (t > 0.35) {
+      ctx.save();
+      if (zs > 1.001) { ctx.translate(zx, zy); ctx.scale(zs, zs); }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = clamp((t - 0.35) / 0.9, 0, 1);
+      drawButterfly(t);
+      ctx.restore();
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+
+  stepTyping(dt);
+  if (codeDirty && now - lastCodeDraw > 34) { buildCodeHTML(); codeDirty = false; lastCodeDraw = now; }
+  requestAnimationFrame(frameLoop);
+}
+
+/* ============================================================
+   python code pane
+   ============================================================ */
+var CODE = ["def lily_petal(center, frame, k, q, reach, span, nu, dark, light, jitter):", "    \"\"\"One cupped stargazer petal: a curved shell swept along s, across u.\"\"\"", "    s = np.linspace(0, 1, int(reach / spacing))[:, None]", "    seed = 0.37 + 0.11 * k", "    wake = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(k * 2.3 + seed))", "    light = tuple(np.clip(np.array(light) * (0.92 + 0.10 * wake), 0, 1))", "    dark = tuple(np.clip(np.array(dark) * (0.88 + 0.08 * wake), 0, 1))", "    # local petal sheet: s runs base -> tip, u runs edge -> edge", "    grip = 0.86 + 0.14 * smoothstep(0.0, 0.4, s)", "    bend = np.sin(s * math.pi) ** 0.35", "    out_pos = []", "    out_color = []", "    for side in range(2):", "        flip = -1.0 if side else 1.0", "        cut = (0.86 + 0.14 * smoothstep(0.0, 0.4, s)) * flip", "        # the petal is one continuous sheet; build its polar grid", "        ns = len(s)", "        u = np.linspace(-1, 1, nu)[None]", "        lean = math.radians(3 + 62 * q ** 1.15)", "        curl = 0.55 * q * smoothstep(0.02, 1.0, s)", "        edge = 1.0 - 0.20 * np.abs(u) ** 2.6", "        radius = 0.035 - 0.11 * q + reach * s * edge * math.sin(lean) * (0.80 + 0.11 * curl)", "        radius = radius + 0.03 * u * (1 - 0.4 * q)", "        height = reach * s * edge * math.cos(lean) * (1.0 - 0.12 * q) - (0.09 * curl + 0.06 * (1 - q))", "        angle = GOLDEN * k - u * span", "        local = np.stack([radius * np.cos(angle), height, radius * np.sin(angle)], axis=-1)", "        pos = origin + local @ frame", "        tone = smoothstep(0.62, 1.0, s) * (0.85 + 0.15 * q) + 0.08 * math.sin(k * 2.1)", "        color = mix(rgb(dark), rgb(light), np.clip(tone, 0, 1))", "        cover = (normalize(pos - DOME_CENTER) @ lily_dir.T).max(axis=-1)", "        color = color * (1.0 - 0.28 * smoothstep(math.cos(0.56), math.cos(0.18), cover))[..., None]", "        color = color * (1.0 - 0.45 * smoothstep(0.30, 0.05, q))[..., None]", "        out_pos.append(pos)", "        out_color.append(color)", "    return np.concatenate(out_pos), np.concatenate(out_color)", "", "", "def stamens(center, frame, count=6, seed=0):", "    rng = np.random.default_rng(seed)", "    beads = []", "    for j in range(count):", "        ang = TAU * j / count + rng.uniform(-0.16, 0.16)", "        reach = rng.uniform(0.44, 0.62)", "        lift = rng.uniform(0.10, 0.24)", "        for t in np.linspace(0.04, 1.0, 40):", "            pos = center + frame @ np.array([", "                math.sin(ang) * reach * t,", "                lift * t ** 1.6,", "                math.cos(ang) * reach * t,", "            ])", "            beads.append((pos, 0.012 * (1.0 - 0.45 * t), FILAMENT))", "        tip = center + frame @ np.array([", "            math.sin(ang) * reach,", "            lift,", "            math.cos(ang) * reach,", "        ])", "        beads.append((tip, 0.034, ANTHER))", "    return beads", "", "", "def add_lily(scene, center, tilt, scale, seed):", "    rng = np.random.default_rng(seed)", "    frame = make_frame(tilt)", "    lily_dir.append(normalize(center - DOME_CENTER + 1e-5))", "    reach, span, nu = scale * LILY_REACH, 0.72, 96", "    for k in range(6):", "        q = (k + 0.5) / 6.0", "        dark, light = LILY_DARK[k % 3], LILY_LIGHT[k % 3]", "        pos, color = lily_petal(center, frame, k, q, reach, span, nu,", "            dark, light, rng.uniform(0.9, 1.1))", "        scene.add(pos, color)", "    for pos, radius, tone in stamens(center, frame, seed=seed):", "        scene.add_disc(pos, radius, tone)", "    scene.add_disc(center, 0.05 * scale, LILY_THROAT)", "", "", "def add_rose(scene, center, tilt, scale, seed):", "    rng = np.random.default_rng(seed)", "    frame = make_frame(tilt)", "    stops = (0.0, 0.08, 0.18, 0.34, 0.58, 0.80, 1.0)", "    reach = scale * ROSE_REACH", "    radii = (0.95, 0.42, 0.36, 1.34, 2.16, 2.76, 3.18)", "    heights = (-5.15, -4.62, -4.10, -2.10, -0.80, 0.02, 0.52)", "    for layer, (corners, turn, gap) in enumerate(((5, 0.2, 0.0), (6, 0.75, 0.09))):", "        a = np.linspace(0, TAU, int(TAU * 2.5 / spacing), endpoint=False)[None]", "        s = np.linspace(0, 1, int(6.4 / spacing))[:, None]", "        wedge = np.abs(((a / TAU * corners + turn) % 1.0) * 2 - 1)", "        q = s * (0.84 + (0.25 - 0.05 * layer) * wedge ** 1.2)", "        fold = np.sin(a * corners * 3 + 1.4 * layer) + 0.5 * np.sin(a * corners * 5 + 2.0)", "        r = np.interp(q, stops, radii) + gap * smoothstep(0.2, 0.8, q)", "        r = r * (1 + 0.048 * fold * smoothstep(0.02, 0.35, q) * (1 - 0.45 * q) + 0.05 * fold * smoothstep(0.12, 0.8, q))", "        y = np.interp(q, stops, heights) - 0.10 * layer * smoothstep(0.3, 0.9, q)", "        grid = np.stack([r * np.sin(a), y, r * np.cos(a)], axis=-1)", "        tone = 0.62 + 0.10 * fold + 0.22 * smoothstep(0.35, 1.0, s) - 0.45 * np.exp(-((q - 0.14) / 0.06) ** 2)", "        color = mix(rgb(ROSE_DARK), rgb(ROSE_LIGHT), np.clip(tone, 0, 1))", "        scene.add(center + reach * grid @ frame, color)", "", "", "def add_leaf(scene, center, tilt, scale, seed):", "    rng = np.random.default_rng(seed)", "    frame = make_frame(tilt)", "    vein = rng.uniform(-0.2, 0.2)", "    for k in range(3):", "        side = k - 1", "        base = center + frame @ np.array([0.0, 0.04 * side, 0.0])", "        tip = base + frame @ np.array([", "            math.sin(tilt + 0.55 * side) * 0.52 * scale,", "            0.05 + 0.10 * side + vein,", "            math.cos(tilt + 0.55 * side) * 0.52 * scale,", "        ])", "        leaf, tone = leaf_blade(base, tip, 0.20 * scale, rng.random())", "        scene.add(leaf, mix(rgb(LEAF_DARK), rgb(LEAF_LIGHT), tone))", "", "", "def add_paper(scene, seed=7):", "    rng = np.random.default_rng(seed)", "    folds = ((0.00, 0.415, 0.30, 0.612), (0.515, 0.606, 0.93, 0.386))", "    for x0, y0, x1, y1 in folds:", "        t = np.linspace(0, 1, int(math.hypot(x1 - x0, y1 - y0) / spacing))", "        rows = np.linspace(0, 1, 26)[:, None]", "        fibers = 0.5 + 0.5 * np.sin(t * 14.0 + rng.uniform(0, 6))", "        shade = 0.55 + 0.30 * fibers + 0.12 * rows", "        color = mix(rgb(PAPER_DARK), rgb(PAPER_LIGHT), np.clip(shade, 0, 1))", "        scene.add_panel((x0, y0), (x1, y1), rows, color)", "", "", "def add_butterfly(scene, phase, t):", "    orbit = 0.52 + 0.14 * math.sin(t * 0.35)", "    wing = abs(math.cos(phase))", "    frame = make_frame((math.sin(t * 0.6) * 0.4, orbit, wing))", "    center = DOME_CENTER + np.array([", "        -0.46 * math.cos(t * 0.48),", "        0.34 + 0.10 * math.sin(t * 0.9),", "        -0.42 + 0.18 * math.sin(t * 0.48),", "    ])", "    for side in (-1, 1):", "        root = center + frame @ np.array([0.0, 0.0, 0.055 * side])", "        tip = root + frame @ np.array([", "            0.42 * wing * side, 0.10 * math.sin(phase), 0.44 * wing,", "        ])", "        wing_pts, tones = butterfly_wing(root, tip, math.sin(phase))", "        scene.add(wing_pts, mix(rgb(MORPHO_DEEP), rgb(MORPHO_CYAN), tones))", "", "", "def render_frame(frame, t):", "    scene = Scene(WIDTH, HEIGHT)", "    lily_dir.clear()", "    add_paper(scene)", "    for leaf in LEAVES:", "        add_leaf(scene, leaf[0], leaf[1], leaf[2], leaf[3])", "    for rose in ROSES:", "        add_rose(scene, rose[0], rose[1], rose[2], rose[3])", "    for lily in LILIES:", "        add_lily(scene, lily[0], lily[1], lily[2], lily[3])", "    if frame is None or frame >= 0:", "        phase = t * 11.5 + 0.6 * math.sin(t * 0.7)", "        add_butterfly(scene, phase, t)", "    scene.shade(DOME_CENTER, 0.45, 1.08)", "    return scene.to_ascii(WORDS, font)", "", "", "if __name__ == \"__main__\":", "    frames = render_frame(None, 0.0)", "    print(frames.shape, filled.mean())"];
+var BASE = 232;
+var codepane = document.getElementById('codepane');
+var codeinner = document.getElementById('codeinner');
+var cur = 250 - BASE, pos = 0, acc = 0, pauseLeft = 0, loopPending = false, codeDirty = true, lastCodeDraw = 0;
+var CPS = 54, CPR = 76, lineH = 10, paneH = 200;
+var TOK_RE = /(#.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b(?:for|in|def|return|if|else|elif|import|from|as|while|with|lambda|True|False|None|and|or|not|continue|break|pass|class|is|yield|enumerate|range|print)\b)|(\b[A-Z][A-Z0-9_]{1,}\b)|(\.[A-Za-z_][A-Za-z0-9_]*)|([A-Za-z_][A-Za-z0-9_]*)|([+\-*/%@&|^~<>=!]+)|([\s\S])/g;
+
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function hl(text) {
+  var html = '', m; TOK_RE.lastIndex = 0;
+  while ((m = TOK_RE.exec(text))) {
+    var t = m[0], cls = 'd';
+    if (m[1]) cls = 'cm'; else if (m[2]) cls = 's'; else if (m[3]) cls = 'n'; else if (m[4]) cls = 'k';
+    else if (m5(m)) cls = 'cn';
+    else if (m[6]) { html += '<span class="p">.</span><span class="fn">' + esc(m[6].slice(1)) + '</span>'; continue; }
+    else if (m[7]) cls = text[TOK_RE.lastIndex] === '(' ? 'fn' : 'v';
+    else if (m[8]) cls = 'p';
+    html += (cls === 'd') ? esc(t) : '<span class="' + cls + '">' + esc(t) + '</span>';
+  }
+  return html;
+}
+function m5(m) { return !!m[5]; }
+function wrapText(text) {
+  var rows = [];
+  if (text.length <= CPR) { rows.push(text); return rows; }
+  rows.push(text.slice(0, CPR));
+  var p = CPR;
+  while (p < text.length) { rows.push('    ' + text.slice(p, p + CPR - 4)); p += CPR - 4; }
+  return rows;
+}
+function buildCodeHTML() {
+  var html = '', li, c, chunks, h, isCur;
+  for (li = 0; li <= cur && li < CODE.length; li++) {
+    var text = li < cur ? CODE[li] : CODE[li].slice(0, pos);
+    isCur = (li === cur);
+    chunks = wrapText(text);
+    for (c = 0; c < chunks.length; c++) {
+      h = hl(chunks[c]);
+      if (isCur && c === chunks.length - 1) h += '<span class="cur">▌</span>';
+      html += '<div class="row"><span class="g">' + (c === 0 ? (BASE + li) : '') + '</span><span class="c">' + h + '</span></div>';
+    }
+  }
+  codeinner.innerHTML = html;
+  var total = codeinner.children.length;
+  var off = Math.max(0, total * lineH - paneH + lineH * 0.35);
+  codeinner.style.transform = 'translateY(' + (-off) + 'px)';
+}
+function resetCode() {
+  cur = 250 - BASE; pos = 0; acc = 0; pauseLeft = 0.45; loopPending = false; codeDirty = true;
+}
+function stepTyping(dt) {
+  if (pauseLeft > 0) { pauseLeft -= dt; return; }
+  if (loopPending) { resetCode(); return; }
+  acc += dt * CPS;
+  var n = Math.floor(acc); if (n <= 0) return; acc -= n;
+  while (n > 0) {
+    if (cur >= CODE.length) { loopPending = true; pauseLeft = 1.8; return; }
+    var line = CODE[cur], remain = line.length - pos;
+    if (n >= remain) {
+      n -= remain; cur++; pos = 0; codeDirty = true;
+      if (cur >= CODE.length) { loopPending = true; pauseLeft = 2.0; return; }
+      pauseLeft = CODE[cur].trim() === '' ? 0.30 : 0.05;
+      return;
+    } else { pos += n; n = 0; codeDirty = true; }
+  }
+}
+function layoutCode() {
+  var fw = frameEl.getBoundingClientRect().width;
+  var fs = Math.max(6.2, Math.min(11.5, fw * 0.0172));
+  lineH = Math.round(fs * 1.46 * 10) / 10;
+  var paneW = codepane.clientWidth;
+  paneH = codepane.clientHeight;
+  var g = Math.round(paneW * 0.145);
+  codepane.style.setProperty('--fs', fs.toFixed(2) + 'px');
+  codepane.style.setProperty('--lh', lineH.toFixed(2) + 'px');
+  codepane.style.setProperty('--g', g + 'px');
+  // char width for this monospace stack
+  var mctx = document.createElement('canvas').getContext('2d');
+  mctx.font = '500 ' + fs.toFixed(2) + 'px ' + FONT_STACK;
+  var cw = mctx.measureText('MMMMMMMMMMMMMMMMMMMM').width / 20;
+  var codeW = paneW - g - paneW * 0.015;
+  CPR = Math.max(40, Math.floor(codeW / cw));
+  codeDirty = true;
+}
+
+/* ============================================================
+   pinch / double-tap zoom & pan on the stage
+   ============================================================ */
+var zs = 1, zx = 0, zy = 0, ZMAX = 3.4, zoomDirty = false, zoomCv = null, zoomShown = false;
+var ptrs = new Map(), pinch = null, drag = null, lastTap = 0, lastTapX = 0, lastTapY = 0, lastZoomToggle = -1e9;
+function applyZoom() {
+  stage.classList.toggle('zoomed', zs > 1.001);
+  zoomDirty = true;
+  if (zs < 1.3) zoomShown = false;
+}
+function renderZoomLayer() {
+  if (zs < 1.3) return;
+  if (!zoomCv) { zoomCv = document.createElement('canvas'); }
+  if (zoomCv.width !== cv.width || zoomCv.height !== cv.height) { zoomCv.width = cv.width; zoomCv.height = cv.height; }
+  var g = zoomCv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, zoomCv.width, zoomCv.height);
+  var i0 = clamp(Math.floor((-zx / zs) / cellWCss), 0, N - 1), i1 = clamp(Math.ceil(((cssW - zx) / zs) / cellWCss), 0, N - 1);
+  var j0 = clamp(Math.floor((-zy / zs) / cellHCss), 0, R - 1), j1 = clamp(Math.ceil(((cssH - zy) / zs) / cellHCss), 0, R - 1);
+  var fs = cellWCss * zs * B * 1.55;
+  g.font = '800 ' + fs.toFixed(2) + 'px ' + FONT_STACK;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  var GAIN = 1.62;
+  var cwB = cellWCss * zs * B, chB = cellHCss * zs * B;
+  for (var j = j0; j <= j1; j++) {
+    var y = (zy + (j + 0.56) * cellHCss * zs) * B, ty = (zy + j * cellHCss * zs) * B - 0.4;
+    for (var i = i0; i <= i1; i++) {
+      var idx = i + j * N, a = fb[idx * 4 + 3];
+      if (a < 0.05) continue;
+      var tx = (zx + i * cellWCss * zs) * B - 0.4;
+      var tr = clamp(fb[idx * 4], 0, 255) | 0, tg = clamp(fb[idx * 4 + 1], 0, 255) | 0, tb = clamp(fb[idx * 4 + 2], 0, 255) | 0;
+      g.fillStyle = 'rgba(' + tr + ',' + tg + ',' + tb + ',' + (a * TILE_ALPHA).toFixed(3) + ')';
+      g.fillRect(tx, ty, cwB + 0.8, chB + 0.8);
+      var w = wid[idx]; if (w === 255) continue;
+      var word = WORDS[w], ch = word[(i + j * 7) % word.length];
+      if (ch === ' ') continue;
+      var r = clamp(fb[idx * 4] * GAIN, 0, 255) | 0, gg = clamp(fb[idx * 4 + 1] * GAIN, 0, 255) | 0, b = clamp(fb[idx * 4 + 2] * GAIN, 0, 255) | 0;
+      var x = (zx + (i + 0.5) * cellWCss * zs) * B;
+      g.fillStyle = 'rgba(' + r + ',' + gg + ',' + b + ',' + a.toFixed(3) + ')';
+      g.fillText(ch, x, y);
+    }
+  }
+  zoomShown = true;
+}
+function clampPan() { zx = clamp(zx, cssW * (1 - zs), 0); zy = clamp(zy, cssH * (1 - zs), 0); }
+function zoomAt(ns, px, py) {
+  ns = clamp(ns, 1, ZMAX);
+  var cx = (px - zx) / zs, cy = (py - zy) / zs;
+  zs = ns; zx = px - cx * zs; zy = py - cy * zs;
+  clampPan(); applyZoom();
+}
+stage.addEventListener('pointerdown', function (e) {
+  try { stage.setPointerCapture(e.pointerId); } catch (err) { }
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    var p = Array.from(ptrs.values());
+    pinch = { d: Math.max(1, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)), s: zs };
+    drag = null;
+  } else if (ptrs.size === 1) {
+    drag = { lx: e.clientX, ly: e.clientY, moved: 0, downT: performance.now() };
+  }
+  e.preventDefault();
+});
+stage.addEventListener('pointermove', function (e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  var r = stage.getBoundingClientRect();
+  if (ptrs.size === 2 && pinch) {
+    var p = Array.from(ptrs.values());
+    var d = Math.max(1, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y));
+    var mx = (p[0].x + p[1].x) / 2 - r.left, my = (p[0].y + p[1].y) / 2 - r.top;
+    zoomAt(pinch.s * d / pinch.d, mx, my);
+  } else if (ptrs.size === 1 && drag) {
+    var dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (zs > 1.001) { zx += dx; zy += dy; clampPan(); applyZoom(); }
+  }
+  e.preventDefault();
+});
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 0 && drag) {
+    var dt = performance.now() - drag.downT;
+    if (drag.moved < 12 && dt < 320) {
+      var r = stage.getBoundingClientRect();
+      var px = e.clientX - r.left, py = e.clientY - r.top;
+      var now = performance.now();
+      if (now - lastTap < 380 && Math.hypot(px - lastTapX, py - lastTapY) < 48) {
+        lastTap = 0; lastZoomToggle = now;
+        if (zs > 1.001) { zs = 1; zx = 0; zy = 0; applyZoom(); }
+        else zoomAt(2.7, px, py);
+      } else { lastTap = now; lastTapX = px; lastTapY = py; }
+    }
+    drag = null;
+  }
+}
+stage.addEventListener('pointerup', endPtr);
+stage.addEventListener('pointercancel', endPtr);
+stage.addEventListener('dblclick', function (e) {
+  e.preventDefault();
+  if (performance.now() - lastZoomToggle < 500) return;   // already handled by double-tap
+  var r = stage.getBoundingClientRect();
+  var px = e.clientX - r.left, py = e.clientY - r.top;
+  lastZoomToggle = performance.now();
+  if (zs > 1.001) { zs = 1; zx = 0; zy = 0; applyZoom(); }
+  else zoomAt(2.7, px, py);
+});
+stage.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  var r = stage.getBoundingClientRect();
+  var f = Math.exp(-e.deltaY * 0.0022);
+  zoomAt(zs * f, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+/* ============================================================
+   boot & resize
+   ============================================================ */
+var lastW = 0, lastH = 0, rsTimer = 0;
+function relayout() {
+  measure();
+  layoutCode();
+  bakeAll();
+  codeDirty = true; zoomDirty = true; zoomShown = false; zx = clamp(zx, cssW * (1 - zs), 0); zy = clamp(zy, cssH * (1 - zs), 0);
+}
+window.addEventListener('resize', function () {
+  clearTimeout(rsTimer);
+  rsTimer = setTimeout(function () {
+    var r = stage.getBoundingClientRect();
+    if (Math.abs(r.width - lastW) > 1.5 || Math.abs(r.height - lastH) > 1.5) {
+      lastW = r.width; lastH = r.height;
+      relayout();
+    }
+  }, 200);
+});
+function boot() {
+  measure();
+  lastW = cssW; lastH = cssH;
+  layoutCode();
+  bakeAll();
+  requestAnimationFrame(frameLoop);
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(function () { boot(); }, function () { boot(); });
+} else { boot(); }
+})();
+</script>
+</body>
+</html>
