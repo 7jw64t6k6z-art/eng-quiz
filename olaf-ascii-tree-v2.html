@@ -943,14 +943,16 @@ function frame(now) {
   var t = (now - state.t0) / 1000;
   var it = (now - state.introStart) / 1000;
 
-  /* adaptive resolution if slow */
-  state.frameAcc += rawDt; state.frameCnt++;
-  if (state.frameCnt >= 70) {
-    if (state.frameAcc / state.frameCnt > 0.034 && resScale > 0.6 && dpr > 1.05) {
-      resScale *= 0.82; computeLayout();
+  /* adaptive resolution only if sustained slow frames after the intro */
+  if (it > 3.5) {
+    state.frameAcc += rawDt; state.frameCnt++;
+    if (state.frameCnt >= 90) {
+      if (state.frameAcc / state.frameCnt > 0.040 && resScale > 0.6 && dpr > 1.05) {
+        resScale *= 0.82; computeLayout();
+      }
+      state.frameAcc = 0; state.frameCnt = 0;
     }
-    state.frameAcc = 0; state.frameCnt = 0;
-  }
+  } else { state.frameAcc = 0; state.frameCnt = 0; }
 
   /* rotation */
   if (!state.dragging) {
