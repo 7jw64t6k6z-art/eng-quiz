@@ -34,7 +34,7 @@
     overflow:hidden; box-shadow:0 4px 0 rgba(190,140,200,.3); }
   #feverFill{ height:100%; width:100%; background:linear-gradient(90deg,#ff9ec4,#ffd86b,#9df0b2,#93d9ff,#c8a8ff); }
 
-  .screen{ position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  .screen{ position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:clamp(54px,11vh,110px) !important;
     padding:16px 18px calc(16px + env(safe-area-inset-bottom)); text-align:center; gap:clamp(8px,1.8vmin,16px); }
   .screen.hidden{ display:none; }
   #overScreen{ background:rgba(255,225,240,.35); }
@@ -106,7 +106,7 @@
 </div>
 
 <div id="overScreen" class="screen hidden">
-  <h1 class="title small">아야해쩌 ㅠㅠ</h1>
+  <h1 class="title small">쿵쿵</h1>
   <div class="card">
     <div class="scoreRow">점수 <b id="finalScore">0</b></div>
     <div class="scoreRow best">최고 <b id="finalBest">0</b></div>
@@ -162,7 +162,16 @@ let AC = null;
 
 /* ---------- 유틸 ---------- */
 function hash(n){ const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
-function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function rr(x, y, w, h, r){
+  r = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
 function heart(x, y, r, fill, stroke){
   ctx.save(); ctx.translate(x, y);
   ctx.beginPath();
@@ -195,8 +204,8 @@ function resize(){
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   U = Math.max(0.72, Math.min(1.55, Math.min(W / 620, H / 540)));
-  groundY = Math.max(Math.min(H - Math.max(104, H * 0.13), H * 0.80), H * 0.5);
-  dinoX = Math.max(66, W * 0.17);
+  groundY = Math.max(Math.min(H - Math.max(122, H * 0.16), H * 0.78), H * 0.52);
+  dinoX = Math.max(76, W * 0.21);
   JUMP_V = 950 * U; GRAV = 2550 * U;
   clouds = [];
   const n = Math.round(W / 250) + 3;
